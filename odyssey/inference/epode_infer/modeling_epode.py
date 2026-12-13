@@ -518,6 +518,39 @@ if triton is not None:
         tl.store(Z + om.to(tl.int64)[:, None] * E + oe[None, :], acc, mask=mm[:, None] & me_[None, :])
 
     @triton.jit
+    def _k_actq8(X, XQ, SX, sx, K: tl.constexpr, KP: tl.constexpr):
+        # per-row INT8 activations for the INT8 x INT8 path: SX[r] = absmax(X[r]) / 127, XQ[r] = round(X[r] / SX[r])
+        r = tl.program_id(0).to(tl.int64)
+        o = tl.arange(0, KP)
+        m = o < K
+        x = tl.load(X + r * sx + o, mask=m, other=0.0).to(tl.float32)
+        a = tl.maximum(tl.max(tl.abs(x), 0), 1e-12) / 127.0
+        tl.store(SX + r, a)
+        q = x / a
+        q = tl.where(q >= 0, q + 0.5, q - 0.5).to(tl.int32)      # round half away from zero
+        tl.store(XQ + r * K + o, q.to(tl.int8), mask=m)
+
+    @triton.jit
+    def _k_lin8a8(XQ, SX, WQ, S, Y, M, N, K: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr):
+        # Y (M, N) = bf16((XQ @ WQ^T) * SX[row] * S[col]): INT8 activations and weights on the INT8 tensor cores, exact int32 sums
+        pm = tl.program_id(0)
+        pn = tl.program_id(1)
+        om = pm * BM + tl.arange(0, BM)
+        on = pn * BN + tl.arange(0, BN)
+        ok = tl.arange(0, BK)
+        mm = om < M
+        mn = on < N
+        xp = XQ + om.to(tl.int64)[:, None] * K + ok[None, :]
+        wp = WQ + on.to(tl.int64)[None, :] * K + ok[:, None]
+        acc = tl.zeros([BM, BN], dtype=tl.int32)
+        for k0 in range(0, K, BK):
+            acc = tl.dot(tl.load(xp, mask=mm[:, None], other=0), tl.load(wp, mask=mn[None, :], other=0), acc)
+            xp += BK
+            wp += BK
+        y = acc.to(tl.float32) * tl.load(SX + om, mask=mm, other=0.0)[:, None] * tl.load(S + on, mask=mn, other=0.0)[None, :]
+        tl.store(Y + om.to(tl.int64)[:, None] * N + on[None, :], y.to(tl.bfloat16), mask=mm[:, None] & mn[None, :])
+
+    @triton.jit
     def _k_actq(X, XQ, SX, sx, K: tl.constexpr, KP: tl.constexpr):
         # per-row FP8 e4m3 activations for the W8A8 path: SX[r] = absmax(X[r]) / 448, XQ[r] = X[r] / SX[r]
         r = tl.program_id(0).to(tl.int64)
@@ -1021,6 +1054,8 @@ def _lin(x, weight, q8=None):
         return F.linear(x, weight)
     wq, sc = q8
     rows = x.numel() // x.size(-1)
+    if A8I_MIN and wq.dtype == torch.int8 and rows >= A8I_MIN and (rows <= PREFILL_DQ or A8I_PREFILL):
+        return _lin_a8i(x, wq, sc)                     # INT8 activations x INT8 weights on the tensor cores
     if W8A8_MIN and wq.dtype == torch.float8_e4m3fn and rows >= W8A8_MIN and (rows <= PREFILL_DQ or W8A8_PREFILL) and _W8A8_OK[0]:
         y = _lin_w8a8(x, wq, sc)                       # FP8 activations x FP8 weights on the tensor cores (sm_89+)
         if y is not None:
@@ -1052,6 +1087,28 @@ def _lin(x, weight, q8=None):
 
 # EPODE_W8A8_MIN=n (FP8 weight copies only, EPODE_W8_INT8=0): calls with >= n rows quantize the activations per row to FP8 e4m3 and
 # multiply on the FP8 tensor cores (torch._scaled_mm, row-wise scales); EPODE_W8A8_PREFILL=1 also for prefill (> EPODE_PREFILL_DQ rows).
+# EPODE_A8I_MIN=n (INT8 weight copies, EPODE_W8_INT8=1): calls with >= n rows quantize the activations per row to INT8 (absmax / 127)
+# and multiply on the INT8 tensor cores (exact int32 sums, scales in the epilogue); EPODE_A8I_PREFILL=1 also for prefill. Off by default.
+A8I_MIN = int(os.environ.get('EPODE_A8I_MIN', '0'))
+A8I_PREFILL = os.environ.get('EPODE_A8I_PREFILL', '0') == '1'
+A8I_CFG = dict(BM=64, BN=128, BK=128, W=8, S=3)
+A8I_CFG.update(__import__('json').loads(os.environ.get('EPODE_A8I_CFG', '{}')))
+
+
+def _lin_a8i(x, wq, sc):
+    shp = x.shape
+    x2 = x.reshape(-1, shp[-1])
+    M, K, N = x2.size(0), x2.size(1), wq.size(0)
+    xq = torch.empty(M, K, device=x.device, dtype=torch.int8)
+    sx = torch.empty(M, device=x.device, dtype=torch.float32)
+    _k_actq8[(M,)](x2, xq, sx, x2.stride(0), K=K, KP=_np2(K), num_warps=8)
+    y = torch.empty(M, N, device=x.device, dtype=torch.bfloat16)
+    c = A8I_CFG
+    _k_lin8a8[(triton.cdiv(M, c['BM']), triton.cdiv(N, c['BN']))](xq, sx, wq, sc, y, M, N, K=K, BM=c['BM'], BN=c['BN'], BK=c['BK'],
+                                                                  num_warps=c['W'], num_stages=c['S'])
+    return y.view(*shp[:-1], N)
+
+
 W8A8_MIN = int(os.environ.get('EPODE_W8A8_MIN', '0'))
 W8A8_PREFILL = os.environ.get('EPODE_W8A8_PREFILL', '0') == '1'
 _W8A8_OK = [True]

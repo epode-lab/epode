@@ -19,10 +19,10 @@ Computer Science, University of Birmingham.
 - **In training** — Odyssey 15B: 15.1B total / 1.87B active parameters, planned for 1T tokens, on NVIDIA B300 GPUs
 - **Architecture** — sigmoid-routed experts with a shared expert, sliding-window + global attention, logit soft-cap
 - **Evaluation** — lm-eval 0.4.13 on full test sets with greedy decoding; training data decontaminated with a 13-gram index
-- **Inference** — [Odyssey 15B on one GPU](odyssey/inference): fused Triton decode, 4-bit Marlin experts, INT8 weights and KV cache,
+- **Inference** — [epode-lab/epode-inference](https://github.com/epode-lab/epode-inference), Odyssey 15B on one GPU: fused Triton decode, 4-bit Marlin experts, INT8 weights and KV cache,
   8.1 GiB of weights. Against vLLM serving Qwen2.5-7B in FP8 on the same GPU: 1.2–3.1× faster decoding on an A40, 1.2–3.8× on an
   RTX 4090; on an H100, faster up to batch 32 and slower at batch 64–256 (work in progress). Also runs in
-  [llama.cpp](odyssey/inference/llama_cpp) (Q4_K_M: 9.2 GB, +0.4 % perplexity)
+  [llama.cpp](https://github.com/epode-lab/epode-inference/tree/main/llama_cpp) (Q4_K_M: 9.2 GB, +0.4 % perplexity)
 - **Technical report** — [Epode Technical Report (PDF)](docs/Epode_Technical_Report.pdf): architecture, training stack, MFU and
   token accounting, data, evaluation and findings
 - **Weights** — not public yet; for research access, open an issue in this repository
