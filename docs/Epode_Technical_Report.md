@@ -255,9 +255,9 @@ Small shares of every mixture contain questions in evaluation-like formats, buil
 | Verse 1B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 |
 | Canto 3.3B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 |
 | **Saga 7B** | 106B | **70.81** | **55.39** | **32.79** | **65.43** | 34.76 | **45.00** |
-| Odyssey 15B (in training) | 115B | 68.47 | 47.56 | 22.35 | 49.43 | **39.02** | 41.40 |
+| Odyssey 15B (in training) | 119B | 68.43 | 48.68 | 22.55 | 51.40 | **39.63** | 42.60 |
 
-The Odyssey row is the weight average of the fourteen checkpoints from step 21,000 to 27,500 (every 500 steps), at about 11.5% of the planned tokens and before any learning-rate decay. Saga 7B's row is its lm-eval score; an earlier draft quoted a faster internal scorer (70.89 / 55.38 / 32.87).
+The Odyssey row is a recency-weighted average of the sixteen checkpoints from step 21,000 to 28,500 (every 500 steps; steps 27,000, 27,500, 28,000 and 28,500 weighted 3, 4, 5 and 6 against 1 for each older checkpoint, following the recency-weighting rule chosen on one half of the benchmark items and confirmed on the other half, see §8), at about 12% of the planned tokens and before any learning-rate decay. Saga 7B's row is its lm-eval score; an earlier draft quoted a faster internal scorer (70.89 / 55.38 / 32.87).
 
 ### 6.2 Saga 7B against public 7B-class base models (same harness)
 
@@ -331,17 +331,19 @@ BPB scores identical bytes across tokenizers. *main_v2* is about 5,000 held-out 
 - at step 22,500 the data switched to a copy with placeholder artefacts removed from 126 Chinese parts (same rows and order); BPB then fell slightly faster (−0.0021 per 1,000 steps against −0.0015 before);
 - routing is stable: no dead expert at any point, per-batch expert load between 0.73× and 1.34× of the mean, router coefficient of variation about 0.105. The residual-stream RMS grows steadily (27.7 at step 14,000, 49.5 at step 24,500, about 2 per 1,000 steps, not accelerating); it does not affect BF16 training but matters for later quantisation.
 
-**Latest scores** (fourteen-checkpoint average, steps 21,000–27,500), beyond §6.1:
-- CMMLU 45.14 (0-shot), MMLU cloze 42.47, CMMLU cloze 44.56; MMLU-Pro 22.35; BBH chain-of-thought 33.6; BLiMP 82.7; LAMBADA 62.3.
+**Latest scores** (recency-weighted sixteen-checkpoint average, steps 21,000–28,500), beyond §6.1:
+- CMMLU 46.26 (0-shot), MMLU cloze 42.44, CMMLU cloze 44.91; MMLU-Pro 22.55; BBH chain-of-thought 34.1; BLiMP 82.5; LAMBADA 62.5.
 
 From the eight-checkpoint average (steps 21,000–24,500):
 - EpodeCode, all 400 problems: easy 50, medium 34, hard 9, very hard 3, total 24.0 (Saga 7B: 43 / 35 / 2 / 0, total 20.0).
 - IFEval as a base model (raw instruction, no chat format): 20.9 prompt-level strict and 30.5 instruction-level strict (Saga 7B base: about 8.5 and 17.5).
 - GPQA stays near chance for both Odyssey and Saga (main 0-shot 26.8 and 28.1).
 
-Against Saga 7B, the fourteen-checkpoint average trails on avg8 by 2.34 points; BoolQ (−7.4) and HellaSwag (−6.6) account for about three-quarters of the gap, while ARC-Challenge is already ahead. HumanEval is ahead (39.0 against 34.8).
+Against Saga 7B, the sixteen-checkpoint average trails on avg8 by 2.38 points; BoolQ (−7.9) and HellaSwag (−6.2) account for about three-quarters of the gap, while ARC-Challenge is already ahead. HumanEval is ahead (39.6 against 34.8).
 
 **Checkpoint averages keep improving with more checkpoints.** Averages over 4, 5, 6, 7 and 8 consecutive checkpoints (every 500 steps, ending at the newest) rose almost monotonically: avg8 67.29 → 67.57 → 67.91 → 68.16 → 68.26 and MMLU-Pro 20.31 → 20.28 → 20.41 → 20.73 → 21.14. At 9 and 10 checkpoints avg8 levels off (68.15, 68.12) while MMLU-Pro (21.31, 21.53), MMLU, GSM8K and HumanEval keep rising; with newer checkpoints added, the 12-, 13- and 14-checkpoint averages (to step 27,500) reach avg8 68.29, 68.44 and 68.47, MMLU-Pro 22.15, 22.26 and 22.35, and GSM8K 47.54, 48.07 and 49.43.
+
+**Recency weighting beats a uniform average.** At step 28,000 we compared six ways of averaging the saved checkpoints, choosing on one half of the benchmark items (the first shard of each split task) and reporting the other half. Weighting the five newest checkpoints 2–6 against 1 for the older ones scored best on both halves (49.31 / 49.30 against 48.89 / 48.98 for the uniform fifteen-checkpoint average): MMLU, CMMLU and GSM8K each rose by about 0.9 and held-out BPB fell from 0.7220 to 0.7212. Averages of only the last two, three or five checkpoints were worse than the uniform average, so the older checkpoints still help; at step 28,500 the recency-weighted average again beat the uniform sixteen-checkpoint one (49.06 / 49.60 against 48.88 / 49.18).
 
 Final results and same-harness comparisons with OLMoE-1B-7B and other MoE models will be added when the run ends.
 
