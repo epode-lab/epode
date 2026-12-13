@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Inference, kernels and llama.cpp
+    url: https://github.com/epode-lab/epode-inference/issues
+    about: Problems running the models belong in the epode-inference repository.

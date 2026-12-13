@@ -1,0 +1,16 @@
+name: Weights access request
+description: Ask for research access to Epode model weights (CC BY-NC 4.0, not public yet)
+labels: [weights-access]
+body:
+  - type: input
+    attributes: {label: Model, description: "Note 0.5B, Verse 1B, Canto 3.3B, Saga 7B or Odyssey 15B"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Intended research use, description: "What you plan to study, and the institution or group, if any."}
+    validations: {required: true}
+  - type: checkboxes
+    attributes:
+      label: Terms
+      options:
+        - label: I will use the weights for non-commercial research only and will not redistribute them.
+          required: true
