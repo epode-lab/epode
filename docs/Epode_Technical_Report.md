@@ -332,7 +332,7 @@ BPB scores identical bytes across tokenizers. *main_v2* is about 5,000 held-out 
 - routing is stable: no dead expert at any point, per-batch expert load between 0.73× and 1.34× of the mean, router coefficient of variation about 0.105. The residual-stream RMS grows steadily (27.7 at step 14,000, 49.5 at step 24,500, about 2 per 1,000 steps, not accelerating); it does not affect BF16 training but matters for later quantisation.
 
 **Latest scores** (recency-weighted twenty-one-checkpoint average, steps 21,000–31,000), beyond §6.1:
-- CMMLU 46.96 (0-shot), MMLU cloze 42.69, CMMLU cloze 45.29; MMLU-Pro 24.40 (cloze form 17.5); BBH chain-of-thought 34.3, BBH direct answer 32.8.
+- CMMLU 46.96 (0-shot), MMLU cloze 42.69, CMMLU cloze 45.29; MMLU-Pro 24.40 (cloze form 17.5); BBH chain-of-thought 34.3, BBH direct answer 32.8; AGIEval logic 25.9; ANLI 35.6; BLiMP 82.8; LAMBADA 63.5.
 
 From the eight-checkpoint average (steps 21,000–24,500):
 - EpodeCode, all 400 problems: easy 50, medium 34, hard 9, very hard 3, total 24.0 (Saga 7B: 43 / 35 / 2 / 0, total 20.0).
