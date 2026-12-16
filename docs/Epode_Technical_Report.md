@@ -331,8 +331,9 @@ BPB scores identical bytes across tokenizers. *main_v2* is about 5,000 held-out 
 - at step 22,500 the data switched to a copy with placeholder artefacts removed from 126 Chinese parts (same rows and order); BPB then fell slightly faster (−0.0021 per 1,000 steps against −0.0015 before);
 - routing is stable: no dead expert at any point, per-batch expert load between 0.73× and 1.34× of the mean, router coefficient of variation about 0.105. The residual-stream RMS grows steadily (27.7 at step 14,000, 49.5 at step 24,500, about 2 per 1,000 steps, not accelerating); it does not affect BF16 training but matters for later quantisation.
 
-**Latest extended scores** (the earlier recency-weighted twenty-four-checkpoint average, steps 21,000–32,500, weights 2–6; not yet re-measured for the twenty-six-checkpoint average of §6.1):
-- CMMLU 47.27 (0-shot), MMLU cloze 42.49, CMMLU cloze 45.42; MMLU-Pro 24.59 (cloze form 17.5); BBH chain-of-thought 34.2, BBH direct answer 33.2; AGIEval logic 26.7; ANLI 36.3; BLiMP 82.7; LAMBADA 63.4.
+**Latest extended scores** (the recency-weighted twenty-six-checkpoint average of §6.1, steps 21,000–33,500), beyond §6.1:
+- CMMLU 47.67 (0-shot), MMLU cloze 42.87, CMMLU cloze 45.58; MMLU-Pro cloze form 17.5; BBH chain-of-thought 34.4, BBH direct answer 33.5; AGIEval logic 26.2; ANLI 36.8; BLiMP 82.8; LAMBADA 63.8; TriviaQA 39.6 and Natural Questions 13.0 (closed-book exact match).
+- A second measurement of the §6.1 row on a different GPU (same harness, same weights) gave avg8 69.61, MMLU 50.01, MMLU-Pro 24.66, GSM8K 55.34, HumanEval 41.46 and MBPP 44.80; the two runs differ by at most 0.6 points per task, which is the run-to-run spread of the generation tasks across hardware.
 
 From the eight-checkpoint average (steps 21,000–24,500):
 - EpodeCode, all 400 problems: easy 50, medium 34, hard 9, very hard 3, total 24.0 (Saga 7B: 43 / 35 / 2 / 0, total 20.0).
