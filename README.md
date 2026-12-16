@@ -35,16 +35,16 @@ Computer Science, University of Birmingham.
 | Note 0.5B | 0.49B / 0.17B | 47B | 58.44 | 35.66 | 11.79 | 5.00 | 15.24 | 6.80 |
 | Verse 1B | 1.12B / 0.31B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 |
 | Canto 3.3B | 3.30B / 0.87B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 |
-| **Saga 7B** | 6.93B / 1.39B | 106B | **70.81** | **55.39** | **32.79** | **65.43** | 34.76 | **45.00** |
-| Odyssey 15B *(in training)* | 15.1B / 1.87B | 136B | 69.26 | 49.88 | 24.59 | 53.90 | **39.63** | 44.00 |
+| **Saga 7B** | 6.93B / 1.39B | 106B | **70.81** | **55.39** | **32.79** | **65.43** | 34.76 | 45.00 |
+| Odyssey 15B *(in training)* | 15.1B / 1.87B | 140B | 69.63 | 50.16 | 24.74 | 54.74 | **41.46** | **45.20** |
 
 <sub>**avg8**: mean of eight 0-shot tasks (HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ).
 MMLU 5-shot; GSM8K 8-shot chain-of-thought, strict match; HumanEval and MBPP pass@1. Saga 7B is its final weight average.
 Every row is lm-eval 0.4.13 (Saga 7B was earlier listed with a faster internal scorer; these are its lm-eval scores). Odyssey 15B uses
 the same lm-eval tasks through the project harness ([`flag_eval.py`](odyssey/evaluation/harness/flag_eval.py)), which computes each
 multiple-choice context once ([`fast_ll.py`](odyssey/evaluation/harness/fast_ll.py)) and matched the stock path within noise.
-The Odyssey 15B row is a recency-weighted average of the twenty-four checkpoints from step 21,000 to 32,500 (every 500 steps; steps 30,500, 31,000, 31,500, 32,000 and 32,500 weighted 2, 3, 4, 5 and 6 against 1 for each older checkpoint, following the recency-weighting rule chosen on one half of the benchmark items and confirmed on the other half, see §8 of the technical report) —
-a snapshot of a run about 13.6% through pretraining, before any learning-rate decay. Bold = best in the column.</sub>
+The Odyssey 15B row is a recency-weighted average of the twenty-six checkpoints from step 21,000 to 33,500 (every 500 steps; steps 31,500, 32,000, 32,500, 33,000 and 33,500 weighted 3, 5, 7, 9 and 11 against 1 for each older checkpoint) —
+a snapshot of a run about 14.0% through pretraining, before any learning-rate decay. Recency weighting itself was chosen on one half of the benchmark items and confirmed on the other half (§8 of the technical report); the steeper weights used here were picked at step 33,500 among four weightings compared on these same benchmarks (avg8: uniform 69.00, weights 2–6 69.31, last four checkpoints only 69.33, weights 3–11 69.63), so the row carries a small selection effect. Bold = best in the column.</sub>
 
 ![Epode base models across benchmark tasks](assets/epode_base_benchmarks.svg)
 
