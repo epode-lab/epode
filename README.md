@@ -26,6 +26,9 @@ Computer Science, University of Birmingham.
   than Qwen2.5-7B on an Apple M4)
 - **Technical report** — [Epode Technical Report (PDF)](docs/Epode_Technical_Report.pdf): architecture, training stack, MFU and
   token accounting, data, evaluation and findings
+- **Model and data cards** — [Odyssey 15B](docs/MODEL_CARD_Odyssey-15B.md) (in training), [Saga 7B](docs/MODEL_CARD_Saga-7B.md),
+  [Odyssey pretraining data](docs/DATA_CARD_Odyssey.md): intended use, evaluation, bias and safety probes, data sources and licences, and
+  which benchmarks' training splits are in the data
 - **Weights** — not public yet; for research access, open an issue in this repository
 
 ## Results
@@ -127,7 +130,9 @@ epode/
 ├── results/                charts and the data behind them
 ├── research/               benchmark-gain predictor, long-context self-extend
 ├── tools/                  serving and auditing utilities
-├── tests/                  CPU tests
+├── epode_lib/              shared, unit-tested library: evaluation statistics, text quality, generation metrics, training utilities
+├── requirements/           pinned environments: training, evaluation, development
+├── tests/                  CPU tests (run in CI on every push)
 └── assets/                 figures used in this README
 ```
 
@@ -146,16 +151,26 @@ epode/
 | Decontamination (13-gram index) | [`odyssey/data/curation/scripts/epode/decontam.py`](odyssey/data/curation/scripts/epode/decontam.py) |
 | Evaluation harness and per-checkpoint evaluation | [`odyssey/evaluation/harness/`](odyssey/evaluation/harness) (`flag_eval.py`, `run_step_eval.sh`, `lm_tasks/`) |
 | Own benchmarks: EpodeCode (400 problems), UEval (8,160 items) | [`odyssey/evaluation/epodecode/`](odyssey/evaluation/epodecode), [`odyssey/evaluation/ueval/`](odyssey/evaluation/ueval) |
+| Is a difference between two runs real? Paired tests, pass@k, yes/no answer-prior split | [`epode_lib/evalstats/`](epode_lib/evalstats) |
+| Data health: Chinese punctuation, Traditional script, synthetic dialogues, web chrome, … | [`epode_lib/textqual/`](epode_lib/textqual) |
+| Repetition metrics; selecting verified samples for self-training | [`epode_lib/genqual/`](epode_lib/genqual) |
+| Checkpoint averaging, warm-up / stable / decay schedule | [`epode_lib/train/`](epode_lib/train) |
 
 Much of the rest of the tree is a record of experiments (ablations, one-off checks, earlier stacks); it is kept so that every
-reported number can be traced, and is being sorted into stable code and archive step by step.
+reported number can be traced, and is being sorted into stable code and archive step by step. Code that is meant to be
+reused moves into [`epode_lib/`](epode_lib), which has no machine-specific paths, is linted and tested in CI, and is
+documented in [`epode_lib/README.md`](epode_lib/README.md).
 
 ### Environment
 
 | | Python | PyTorch | Other |
 |---|---|---|---|
 | Evaluation | 3.12 | 2.10 (CUDA 13.0) | transformers 4.57.1, lm-eval 0.4.13 |
-| Odyssey training | 3.12 | 2.14 (CUDA 13.0) | Transformer Engine 2.21, NVIDIA B300 |
+| Odyssey training | 3.12 | 2.14 (CUDA 13.0) | Transformer Engine 2.21, NVIDIA B300 / H200 |
+| Library and tests | 3.9+ | any recent (CPU) | NumPy |
+
+Exact versions: [`requirements/eval.txt`](requirements/eval.txt), [`requirements/train.txt`](requirements/train.txt),
+[`requirements/dev.txt`](requirements/dev.txt).
 
 ### Reproducing the evaluation
 
@@ -177,11 +192,11 @@ EpodeCode and others) are in [`odyssey/evaluation/harness/lm_tasks/`](odyssey/ev
 
 ### Tests
 
-The CPU test suite runs without a GPU:
+The CPU test suite runs without a GPU, and runs in CI (lint, Python 3.9 and 3.12) on every push and pull request:
 
 ```bash
-python -m pip install torch pytest
-python -m pytest -q tests
+python -m pip install -e ".[dev]" torch --extra-index-url https://download.pytorch.org/whl/cpu
+python -m pytest
 ```
 
 Most training and evaluation scripts were written for specific GPU servers and record the exact commands, paths and
