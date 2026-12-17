@@ -40,6 +40,12 @@ def build(ck, cfgp):
 
 
 from transformers import PreTrainedTokenizerFast
+# 12-14: per-unit request cache (FE_REQ_CACHE=1, default on): lm-eval builds every few-shot request on one CPU core (~90 s per
+# MMLU-Pro unit while the GPU idles). The built requests do not depend on the checkpoint, so each unit (task + shard + few-shot)
+# keeps its own cache directory, keyed by the unit name; the lm-eval key alone ignores the shard, so units never share one.
+if os.environ.get("FE_REQ_CACHE", "1") == "1":
+    os.environ["LM_HARNESS_CACHE_PATH"] = os.path.join("/opt/flag_eval/req_cache", os.path.basename(out)[:-5])
+    os.makedirs(os.environ["LM_HARNESS_CACHE_PATH"], exist_ok=True)
 import lm_eval
 from lm_eval.tasks import TaskManager
 from lm_eval.models.huggingface import HFLM
@@ -52,12 +58,21 @@ if os.environ.get("FE_FASTLL") == "1":            # 12-03: prefix-sharing loglik
 lm = HFLM(pretrained=model, tokenizer=tok, batch_size=BS, max_batch_size=MAXBS, max_length=4096, add_bos_token=True)
 inc = os.environ.get("FE_INCLUDE"); lim = float(os.environ["FE_LIMIT"]) if os.environ.get("FE_LIMIT") else None
 smp = json.load(open(os.environ["FE_SAMPLES"])) if os.environ.get("FE_SAMPLES") else None
-res = lm_eval.simple_evaluate(model=lm, tasks=tasks, num_fewshot=nfs, batch_size=BS, max_batch_size=MAXBS, bootstrap_iters=0, limit=lim, samples=smp,
-                              confirm_run_unsafe_code=True, log_samples=False,
+res = lm_eval.simple_evaluate(model=lm, tasks=tasks, num_fewshot=nfs, batch_size=BS, max_batch_size=MAXBS, bootstrap_iters=0, limit=lim, samples=smp, cache_requests=os.environ.get("FE_REQ_CACHE", "1") == "1",
+                              confirm_run_unsafe_code=True, log_samples=os.environ.get("FE_LOG_SAMPLES") == "1" or os.environ.get("FE_ITEMS") == "1",   # opt-in per-item outputs
                               task_manager=TaskManager(include_path=inc) if inc else None)
 peak = round(torch.cuda.max_memory_allocated() / 2**30, 1)
 json.dump(dict(ckpt=ck, num_fewshot=nfs, results=res["results"], n_samples=res.get("n-samples"), samples=os.environ.get("FE_SAMPLES"),
                batch=str(BS), seconds=round(time.time() - t0), peak_gib=peak), open(out, "w"), indent=1, default=str)
+if os.environ.get("FE_LOG_SAMPLES") == "1":   # 12-09: per-item outputs next to the result (only when asked; large for big tasks)
+    json.dump(res.get("samples"), open(out[:-5] + ".items.json", "w"), indent=1, default=str, ensure_ascii=False)
+if os.environ.get("FE_ITEMS") == "1":         # 12-17: compact per-item scores for paired comparisons (epode_lib.evalstats)
+    import gzip
+    with gzip.open(out[:-5] + ".items.jsonl.gz", "wt", encoding="utf-8") as fi:
+        for t_, rows in (res.get("samples") or {}).items():
+            for r_ in rows:
+                sc = {m: float(r_[m]) for m in r_.get("metrics", []) if isinstance(r_.get(m), (int, float, bool))}
+                fi.write(json.dumps(dict(task=t_, doc_id=r_.get("doc_id"), doc_hash=r_.get("doc_hash"), scores=sc)) + "\n")
 for t, r in res["results"].items():
     print("FLAGEVAL", t, json.dumps({k: round(v * 100, 2) for k, v in r.items() if isinstance(v, float) and "stderr" not in k}), flush=True)
 print("FLAGEVAL_DONE", round(time.time() - t0), "s peak", peak, "GiB", flush=True)

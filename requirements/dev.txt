@@ -1,0 +1,6 @@
+# CPU-only: the shared library (epode_lib) and the test suite. Any recent versions work; CI uses the newest.
+#   pip install -r requirements/dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
+numpy>=1.24
+torch>=2.2
+pytest>=8
+ruff>=0.6
