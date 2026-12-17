@@ -100,6 +100,10 @@ expressions); strict string matching of the few-shot closing phrase is shown in 
 The headline row is a recency-weighted average of the 26 checkpoints from step 21,000 to 33,500 (technical report §6.1), measured before
 any learning-rate decay. It carries a small selection effect (the weighting was picked among four on these benchmarks).
 
+Extending that average with the checkpoints of steps 33,750 and 34,000 (weights 13 and 15, 143B tokens) gives: avg8 69.91, MMLU 50.83,
+MMLU-Pro 25.05, GSM8K 55.34, GSM-Plus 34.20, MATH 35.68 (strict 13.10), HumanEval 43.29, MBPP 43.60. The rest of this card refers to
+the 26-checkpoint average.
+
 | Benchmark | Odyssey 15B (140B tokens) | Saga 7B (106B tokens) |
 |---|--:|--:|
 | avg8 | 69.63 | 70.81 |
