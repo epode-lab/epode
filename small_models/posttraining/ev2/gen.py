@@ -52,7 +52,7 @@ class EpodeEngine:
             self.enc = lambda t: tok.encode(t, add_special_tokens=False).ids if t else []
             self._dec = lambda ids: tok.decode(ids, skip_special_tokens=False)
             self.eot, self.end = 0, 9
-            self.header = lambda r: [{"system": 6, "assistant": 5}[r]] + self.enc("\n")
+            self.header = lambda r: [{"system": 6, "user": 4, "assistant": 5}[r]] + self.enc("\n")
             self.ordinary = lambda i: 32 <= i < 49152
         self.nl = self.enc("\n")
         # GEN_TEMP > 0: sampling (on-policy data generation only; every evaluation stays greedy). Rows are independent,
@@ -157,7 +157,7 @@ class SagaEngine(EpodeEngine):
         self.enc = lambda t: tok.encode(t, add_special_tokens=False).ids if t else []
         self._dec = lambda ids: tok.decode(ids, skip_special_tokens=False)
         self.eot, self.end = 0, 9
-        self.header = lambda r: [{"system": 6, "assistant": 5}[r]] + self.enc("\n")
+        self.header = lambda r: [{"system": 6, "user": 4, "assistant": 5}[r]] + self.enc("\n")
         self.ordinary = lambda i: 32 <= i < 65536
         self.nl = self.enc("\n")
         self.temp = float(os.environ.get("GEN_TEMP", "0"))
@@ -274,7 +274,7 @@ def run(engine, reqs, out_path):
                 if "messages" in r:
                     single.append(r)
                 elif len(r["user_turns"]) == 1:
-                    msgs = ([{"role": "system", "content": r["system"]}] if r.get("system") else []) + [{"role": "content": r["user_turns"][0]}]
+                    msgs = ([{"role": "system", "content": r["system"]}] if r.get("system") else []) + [{"role": "user", "content": r["user_turns"][0]}]
                     single.append(dict(r, messages=msgs))
                 else:
                     multi.append(r)
@@ -302,7 +302,7 @@ def run(engine, reqs, out_path):
                 for t in range(nt):
                     act = [k for k, r in enumerate(chunk) if t < len(r["user_turns"])]
                     for k in act:
-                        hist[k].append({"role": "content": chunk[k]["user_turns"][t]})
+                        hist[k].append({"role": "user", "content": chunk[k]["user_turns"][t]})
                     outs = engine.generate([hist[k] for k in act], max_new)
                     for k, (txt, fin, n, sid) in zip(act, outs):
                         hist[k].append({"role": "assistant", "content": txt})

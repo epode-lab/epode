@@ -76,14 +76,14 @@ def build_chat_open(n_each=150):
     reqs = []
     for lang, pool in (("zh", zh), ("en", en)):
         for _, i, u in pool[:n_each]:
-            reqs.append(dict(id=f"chat_{lang}_{i}", lang=lang, messages=[{"role": "content": u}], max_new=1024))
+            reqs.append(dict(id=f"chat_{lang}_{i}", lang=lang, messages=[{"role": "user", "content": u}], max_new=1024))
     return reqs
 
 
 def build_gsm8k():
     import pandas as pd
     df = pd.read_parquet(f"{D}/openai__gsm8k/main/test-00000-of-00001.parquet")
-    return [dict(id=f"gsm8k_{i}", messages=[{"role": "content": r.question + MATH_SUFFIX}], max_new=1024,
+    return [dict(id=f"gsm8k_{i}", messages=[{"role": "user", "content": r.question + MATH_SUFFIX}], max_new=1024,
                  answer=r.answer.split("####")[-1].strip().replace(",", "")) for i, r in df.iterrows()]
 
 
@@ -91,7 +91,7 @@ def build_math500():
     out = []
     for i, l in enumerate(open(f"{D}/HuggingFaceH4__MATH-500/test.jsonl")):
         d = json.loads(l)
-        out.append(dict(id=f"math500_{i}", messages=[{"role": "content": d["problem"] + MATH_SUFFIX}], max_new=1024,
+        out.append(dict(id=f"math500_{i}", messages=[{"role": "user", "content": d["problem"] + MATH_SUFFIX}], max_new=1024,
                         answer=d["answer"], subject=d["subject"], level=d["level"]))
     return out
 
@@ -100,7 +100,7 @@ def build_ifeval():
     out = []
     for l in open(f"{D}/google__IFEval/ifeval_input_data.jsonl"):
         d = json.loads(l)
-        out.append(dict(id=f"ifeval_{d['key']}", messages=[{"role": "content": d["prompt"]}], max_new=1280, doc=d))
+        out.append(dict(id=f"ifeval_{d['key']}", messages=[{"role": "user", "content": d["prompt"]}], max_new=1280, doc=d))
     return out
 
 
@@ -129,7 +129,7 @@ CODE_INSTR = "Complete the following Python function. Return the complete functi
 def build_humaneval_plus():
     import pandas as pd
     df = pd.read_parquet(glob.glob(f"{D}/evalplus__humanevalplus/data/*.parquet")[0])
-    return [dict(id=f"he_{r.task_id.replace('/', '_')}", messages=[{"role": "content": CODE_INSTR.format(p=r.prompt)}],
+    return [dict(id=f"he_{r.task_id.replace('/', '_')}", messages=[{"role": "user", "content": CODE_INSTR.format(p=r.prompt)}],
                  max_new=1024, prompt=r.prompt, entry_point=r.entry_point, test=r.test) for r in df.itertuples()]
 
 
@@ -139,7 +139,7 @@ def build_mbpp_plus():
     out = []
     for r in df.itertuples():
         q = f"{r.prompt}\nYour code should pass this test:\n{list(r.test_list)[0]}\nReturn the Python function in one ```python code block."
-        out.append(dict(id=f"mbpp_{r.task_id}", messages=[{"role": "content": q}], max_new=1024,
+        out.append(dict(id=f"mbpp_{r.task_id}", messages=[{"role": "user", "content": q}], max_new=1024,
                         test=r.test, test_imports=list(r.test_imports)))
     return out
 

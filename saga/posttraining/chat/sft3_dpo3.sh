@@ -43,7 +43,7 @@ say "base $BN, special-token variant $CHOSEN: init $FIX, emb-lr $ELR"
 # ---- SFT v3 data: reward-model selection ----
 cd $RC
 RM_NO_CUDNN=1 RM_PATH=$S/models/Skywork-Reward-V2-Llama-3.1-8B setsid nohup $PY rm_server.py serve --port 8300 > $S/logs/rm_server3.log 2>&1 < /dev/null &
-until curl -sf -X POST <POD_IP>:8300/score -d '{"convs": [[{"role":"content":"hi"},{"role":"assistant","content":"hello"}]]}' > /dev/null; do sleep 10; done
+until curl -sf -X POST <POD_IP>:8300/score -d '{"convs": [[{"role":"user","content":"hi"},{"role":"assistant","content":"hello"}]]}' > /dev/null; do sleep 10; done
 [ -s $M/v5_distill_items_logic.sel.jsonl ] || $PY $L/code/sel_sft3.py >> $LG 2>&1
 for p in $(pgrep -f "rm_server.py serve --port 8300"); do kill $p; done; sleep 15
 SPEC="$M/v2_canto_rw_full.clean.jsonl=2,$M/v2_canto_if_full.clean.jsonl=2,$M/v2_canto_hon.clean.jsonl=2,$M/v2_canto_mathcode.clean.jsonl=1,$M/v3_canto_if3_new.clean.jsonl=2,$M/v3_canto_if3_long.clean.jsonl=2,$M/v4_canto_rlvr.noleak.jsonl=2,$M/mcq.clean.jsonl=1,$M/teacher_if.jsonl=2"
@@ -107,7 +107,7 @@ grep -q DPO_SAMPLE_DONE $S/logs/dpo_sample3.log || { say "DPO sampling failed: $
     $M/v5_distill_if_follow.sel.jsonl $M/v5_distill_math_worked.sel.jsonl $M/v5_distill_code_kod.sel.jsonl $M/teacher_if.jsonl --max 4000 >> $LG 2>&1 )
 cd $RC
 RM_NO_CUDNN=1 RM_PATH=$S/models/Skywork-Reward-V2-Llama-3.1-8B setsid nohup $PY rm_server.py serve --port 8300 > $S/logs/rm_server3b.log 2>&1 < /dev/null &
-until curl -sf -X POST <POD_IP>:8300/score -d '{"convs": [[{"role":"content":"hi"},{"role":"assistant","content":"hello"}]]}' > /dev/null; do sleep 10; done
+until curl -sf -X POST <POD_IP>:8300/score -d '{"convs": [[{"role":"user","content":"hi"},{"role":"assistant","content":"hello"}]]}' > /dev/null; do sleep 10; done
 $PY dpo_pairs.py "$D/dpo/samples3/s3.*.jsonl" $D/dpo/pairs_v3a.jsonl --teacher $M/teacher_if.jsonl | grep -E "DPO_PAIRS" >> $LG
 for p in $(pgrep -f "rm_server.py serve --port 8300"); do kill $p; done; sleep 15
 python3 - $D/dpo <<'PY' >> $LG

@@ -29,12 +29,12 @@ def codec(kind):
         _t = Tokenizer.from_str(json.dumps(payload, ensure_ascii=False))
         enc = lambda s: _t.encode(s, add_special_tokens=False).ids if s else []
         eot, end = 0, 9
-        head = lambda r: [{"system": 6, "assistant": 5}[r]] + enc("\n")
+        head = lambda r: [{"system": 6, "user": 4, "assistant": 5}[r]] + enc("\n")
     else:
         from small_models.pack_native import native_encoder
         enc = native_encoder("/opt/keyframe-v12-20261106/tok/bpe49152.json")
         eot, end = 0, 9
-        head = lambda r: [{"system": 6, "assistant": 5}[r]] + enc("\n")
+        head = lambda r: [{"system": 6, "user": 4, "assistant": 5}[r]] + enc("\n")
     nl = enc("\n")
 
     def side(messages, answer):

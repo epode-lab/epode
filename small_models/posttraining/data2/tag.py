@@ -53,7 +53,7 @@ def build(cap, seed):
                 u = u[:650] + " ...[truncated]... " + u[-120:]
             nu = sum(x["role"] == "user" for x in m)
             extra = f"(This is the first message of a {nu}-turn conversation.)\n" if nu > 1 else ""
-            reqs.append(dict(id=f"t{off}", max_new=40, messages=[{"role": "content": PROMPT.format(req=u, extra=extra)}]))
+            reqs.append(dict(id=f"t{off}", max_new=40, messages=[{"role": "user", "content": PROMPT.format(req=u, extra=extra)}]))
     with open(f"{D}/tag.req.jsonl", "w") as f:
         for r in reqs:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")

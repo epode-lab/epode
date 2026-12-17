@@ -66,9 +66,9 @@ def build(n_math=24000, n_code=12000, seed=20261127):
         rid = f"r{i:06d}"
         user = r["q"] + (MATH_SUFFIX[r["lang"]] if r["kind"] == "math" else "")
         meta = {k: r[k] for k in ("kind", "lang", "ref", "test", "src", "level") if k in r}
-        out_t.write(json.dumps(dict(id=rid, max_new=3400, messages=[{"role": "content": user}], **meta), ensure_ascii=False) + "\n")
+        out_t.write(json.dumps(dict(id=rid, max_new=3400, messages=[{"role": "user", "content": user}], **meta), ensure_ascii=False) + "\n")
         sysm = CODE_SYS if r["kind"] == "code" else CHAT_SYS
-        out_c.write(json.dumps(dict(id=rid, max_new=1536, messages=[{"role": "system", "content": sysm}, {"role": "content": user}],
+        out_c.write(json.dumps(dict(id=rid, max_new=1536, messages=[{"role": "system", "content": sysm}, {"role": "user", "content": user}],
                                     user=user, **meta), ensure_ascii=False) + "\n")
     from collections import Counter
     print(len(rows), Counter((r["kind"], r["lang"]) for r in rows))
@@ -136,7 +136,7 @@ def assemble(style):
     with open(f"{D}/rgen_{style}_verified.jsonl", "w") as f:
         for q, user, a in keep:
             f.write(json.dumps(dict(id=f"rg{style}_{q['id']}", source=f"teacher_{style}_verified_v1:{q['src']}", category=q["kind"],
-                                    language=q["lang"], messages=[{"role": "content": user}, {"role": "assistant", "content": a}]),
+                                    language=q["lang"], messages=[{"role": "user", "content": user}, {"role": "assistant", "content": a}]),
                                ensure_ascii=False) + "\n")
     print(json.dumps(dict(sorted(st.items())), ensure_ascii=False), len(keep))
 

@@ -40,7 +40,7 @@ def eval_grams():
     for f in glob.glob("/opt/epode_ev2/requests/*.jsonl"):
         for l in open(f):
             r = json.loads(l)
-            texts = [m["content"] for m in r.get("messages", []) if m["role"] == "user_turns", [])
+            texts = [m["content"] for m in r.get("messages", []) if m["role"] == "user"] + r.get("user_turns", [])
             g = set()
             for t in texts:
                 g |= grams(t)
@@ -145,15 +145,15 @@ def main():
         ident = {"family": "cl100k_base", "ranks_sha256": "3494aad2103f500f737237788f1e4c5237da95faba58dec1c2327e5b20024443",
                  "plain_content_no_control_tokens": True}
         kinfo = dict(kind="canto3b", compatible_kinds=["canto3b"], vocab_size=100352, eot_id=100257, end_id=100265)
-        heads = {r: CFG["head"](r) for r in ("system", "assistant")}
+        heads = {r: CFG["head"](r) for r in ("system", "user", "assistant")}
     elif a.kind == "saga7b":
         ident = {"family": "bpe65536_r1", "sha256": TOK65_SHA, "plain_content_no_control_tokens": True}
         kinfo = dict(kind="saga7b", compatible_kinds=["saga7b"], vocab_size=65536, eot_id=EOT, end_id=END)
-        heads = {r: [ROLES[r]] + enc("\n") for r in ("system", "assistant")}
+        heads = {r: [ROLES[r]] + enc("\n") for r in ("system", "user", "assistant")}
     else:
         ident = tokenizer_identity()
         kinfo = dict(kind="note_verse", compatible_kinds=["note05b", "verse1b"], vocab_size=49152, eot_id=EOT, end_id=END)
-        heads = {r: [ROLES[r]] + enc("\n") for r in ("system", "assistant")}
+        heads = {r: [ROLES[r]] + enc("\n") for r in ("system", "user", "assistant")}
     for p in ("pack", "pack_val"):
         st = rep["train" if p == "pack" else "val"]["stats"]
         meta = {"schema": "epode-native-packed-v1", **kinfo, "seq": 4096, "tokenizer_identity": ident,

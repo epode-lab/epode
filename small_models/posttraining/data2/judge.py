@@ -38,9 +38,9 @@ def build(name, specs):
             if m[-1]["role"] != "assistant":
                 continue
             u = m[-2]["content"]
-            prev = [x for x in m[:-2] if x["role"] in ("assistant")]
+            prev = [x for x in m[:-2] if x["role"] in ("user", "assistant")]
             ctx = ("EARLIER CONVERSATION (for context):\n<<<\n" + clip("\n".join(f"{x['role']}: {x['content']}" for x in prev), 1500) + "\n>>>\n") if prev else ""
-            reqs.append(dict(id=r["id"], max_new=20, messages=[{"role": "content": PROMPT.format(ctx=ctx, u=clip(u, 2500), a=clip(m[-1]["content"], 3500))}]))
+            reqs.append(dict(id=r["id"], max_new=20, messages=[{"role": "user", "content": PROMPT.format(ctx=ctx, u=clip(u, 2500), a=clip(m[-1]["content"], 3500))}]))
     with open(f"{D}/judge_{name}.req.jsonl", "w") as f:
         for q in reqs:
             f.write(json.dumps(q, ensure_ascii=False) + "\n")

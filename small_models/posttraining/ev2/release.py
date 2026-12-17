@@ -77,7 +77,7 @@ def verify(family, out):
         payload = json.loads((out / "tokenizer.json").read_text()); payload["added_tokens"] = []
         t = Tokenizer.from_str(json.dumps(payload, ensure_ascii=False))
         enc = lambda s: t.encode(s, add_special_tokens=False).ids if s else []
-        eot, end, hdr = 0, 9, (lambda r: [{"system": 6, "assistant": 5}[r]] + enc("\n"))
+        eot, end, hdr = 0, 9, (lambda r: [{"system": 6, "user": 4, "assistant": 5}[r]] + enc("\n"))
     nl = enc("\n")
 
     def ref(msgs):
@@ -97,9 +97,9 @@ def verify(family, out):
             else:  # mtc: user turns only; fill assistant turns to test the multi-turn format
                 m = []
                 for u in r["user_turns"]:
-                    m += [{"role": "content": u}, {"role": "assistant", "content": "好的，明白。 OK."}]
+                    m += [{"role": "user", "content": u}, {"role": "assistant", "content": "好的，明白。 OK."}]
                 convs.append(m[:-1])
-    convs.append([{"role": "system", "content": "You are a helpful assistant."}, {"role": "content": "Hi!"}])
+    convs.append([{"role": "system", "content": "You are a helpful assistant."}, {"role": "user", "content": "Hi!"}])
     bad = 0
     for c in convs:
         a = tok.apply_chat_template(c, add_generation_prompt=True, tokenize=True)
@@ -110,7 +110,7 @@ def verify(family, out):
     model = AutoModelForCausalLM.from_pretrained(out, trust_remote_code=True, dtype=torch.bfloat16, device_map="cuda")
     gen = json.loads((out / "generation_config.json").read_text())
     for q in ("What is the capital of France? Answer in one sentence.", "用一句话介绍一下长城。"):
-        ids = tok.apply_chat_template([{"role": "content": q}], add_generation_prompt=True, return_tensors="pt")
+        ids = tok.apply_chat_template([{"role": "user", "content": q}], add_generation_prompt=True, return_tensors="pt")
         ids = (ids["input_ids"] if hasattr(ids, "keys") else ids).to("cuda")
         o = model.generate(ids, max_new_tokens=128, do_sample=False)
         new = o[0][ids.shape[1]:].tolist()

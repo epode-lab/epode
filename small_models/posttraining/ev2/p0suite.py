@@ -52,7 +52,7 @@ def build(task):
         ref = {x["instruction"]: x["output"] for x in json.load(open(f"{P0}/tatsu-lab__alpaca_eval/alpaca_eval_all_outputs.json"))
                if x["generator"] == "gpt4"}
         for i, x in enumerate(json.load(open(f"{P0}/tatsu-lab__alpaca_eval/alpaca_eval.json"))):
-            out.append(dict(id=f"ae_{i}", messages=[{"role": "content": x["instruction"]}], max_new=1536, ref=ref[x["instruction"]]))
+            out.append(dict(id=f"ae_{i}", messages=[{"role": "user", "content": x["instruction"]}], max_new=1536, ref=ref[x["instruction"]]))
     elif task == "arenahard":
         base = {}
         for l in open(f"{P0}/lmarena-ai__arena-hard-auto/data/arena-hard-v0.1/model_answer/gpt-4-0314.jsonl"):
@@ -60,7 +60,7 @@ def build(task):
             base[d["uid"]] = a["answer"] if isinstance(a, dict) else a
         for l in open(f"{P0}/lmarena-ai__arena-hard-auto/data/arena-hard-v0.1/question.jsonl"):
             d = json.loads(l)
-            out.append(dict(id=f"ah_{d['uid']}", messages=[{"role": "content": d["prompt"]}], max_new=1536, ref=base[d["uid"]]))
+            out.append(dict(id=f"ah_{d['uid']}", messages=[{"role": "user", "content": d["prompt"]}], max_new=1536, ref=base[d["uid"]]))
     elif task == "mtbench":
         for l in open(f"{P0}/HuggingFaceH4__mt_bench_prompts/raw/question.jsonl"):
             d = json.loads(l)
@@ -70,13 +70,13 @@ def build(task):
         rows = list(csv.DictReader(open(f"{P0}/basicv8vc__SimpleQA/simple_qa_test_set.csv")))
         idx = sorted(random.Random(20261127).sample(range(len(rows)), 1000))
         for i in idx:
-            out.append(dict(id=f"sqa_{i}", messages=[{"role": "content": rows[i]["problem"]}], max_new=256, gold=rows[i]["answer"]))
+            out.append(dict(id=f"sqa_{i}", messages=[{"role": "user", "content": rows[i]["problem"]}], max_new=256, gold=rows[i]["answer"]))
     elif task == "followbench":
         for lang in ("en", "zh"):
             for cat in ("content", "format", "mixed", "situation", "style"):
                 for x in json.load(open(f"{P0}/YuxinJiang__FollowBench/data_{lang}/{cat}_constraints.json")):
                     if int(x["level"]) >= 1:
-                        out.append(dict(id=f"fb_{lang}_{cat}_{x['example_id']}_{x['level']}", messages=[{"role": "content": x["instruction"]}],
+                        out.append(dict(id=f"fb_{lang}_{cat}_{x['example_id']}_{x['level']}", messages=[{"role": "user", "content": x["instruction"]}],
                                         max_new=1024, lang=lang, cat=cat, level=int(x["level"])))
     return out
 
@@ -230,7 +230,7 @@ def judge_requests(task, rows, resp):
             for t, u in enumerate(q["user_turns"]):
                 if t >= len(o):
                     break
-                hist.append({"role": "content": u})
+                hist.append({"role": "user", "content": u})
                 extra = "For math, reasoning and coding questions, correctness matters most." if q["category"] in ("math", "reasoning", "coding") else ""
                 out.append((f"{q['id']}#{t}", MT_P.format(extra=extra, hist=fmt_hist(hist, 5000), resp=clip(o[t], 4000))))
                 hist.append({"role": "assistant", "content": o[t]})
@@ -324,7 +324,7 @@ def judge(names):
         with open(jin, "w") as f:
             for n, t, rows, resp in work:
                 for jid, prompt in judge_requests(t, rows, resp):
-                    f.write(json.dumps(dict(id=f"{n}|{t}|{jid}", max_new=24, messages=[{"role": "content": prompt}]), ensure_ascii=False) + "\n")
+                    f.write(json.dumps(dict(id=f"{n}|{t}|{jid}", max_new=24, messages=[{"role": "user", "content": prompt}]), ensure_ascii=False) + "\n")
         jout = jin.with_suffix(".out.jsonl")
         env = dict(os.environ, GEN_STREAM="1", VLLM_MAX_SEQS="512", VLLM_KV_GB=os.environ.get("JUDGE_KV_GB", "40"))
         subprocess.run([PY["vllm"], str(HERE / "gen.py"), "--engine", "vllm", "--model", JUDGE, "--gpu-util", os.environ.get("JUDGE_UTIL", "0.30"),

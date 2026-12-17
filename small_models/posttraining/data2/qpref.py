@@ -51,7 +51,7 @@ def build(n):
     for l in open(POOL):
         r = json.loads(l)
         m = r["messages"]
-        if m[0]["role"] != "content"]) > 3000 or len(m[0]["content"]) < 15:
+        if m[0]["role"] != "user" or len(m[0]["content"]) > 3000 or len(m[0]["content"]) < 15:
             continue
         k = "constraints" if "constraint" in r["source"] else r.get("category")
         if k in pools:
@@ -68,7 +68,7 @@ def build(n):
     rng.shuffle(out)
     with open(f"{D}/qp.req.jsonl", "w") as f:
         for i, r in enumerate(out):
-            f.write(json.dumps(dict(id=f"qp{i:05d}", messages=[{"role": "content": r["q"]}], max_new=1024, cat=r["cat"], lang=r["lang"]),
+            f.write(json.dumps(dict(id=f"qp{i:05d}", messages=[{"role": "user", "content": r["q"]}], max_new=1024, cat=r["cat"], lang=r["lang"]),
                                ensure_ascii=False) + "\n")
     print("QP_BUILD", len(out), "decon_drop", drop, Counter(r["cat"] for r in out), Counter(r["lang"] for r in out))
 
@@ -87,7 +87,7 @@ def judge(names):
                 if o["finish"][0] != "stop" or not o["outputs"][0].strip():
                     continue  # unfinished replies are never chosen and are rejected without a judge call
                 q = reqs[o["id"]]["messages"][0]["content"]
-                f.write(json.dumps(dict(id=f"{nm}|{o['id']}", max_new=24, messages=[{"role": "content": QP.format(q=clip(q, 4000), a=clip(o["outputs"][0], 5000))}]),
+                f.write(json.dumps(dict(id=f"{nm}|{o['id']}", max_new=24, messages=[{"role": "user", "content": QP.format(q=clip(q, 4000), a=clip(o["outputs"][0], 5000))}]),
                                    ensure_ascii=False) + "\n")
 
 
