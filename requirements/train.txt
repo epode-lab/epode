@@ -1,0 +1,13 @@
+# Odyssey 15B training environment, as installed on the training GPU servers (read from package metadata 2026-12-17).
+# Python 3.12.3, CUDA 13.0, NVIDIA driver 595 (H200; the B300 servers use the same versions).
+# PyTorch comes from the CUDA 13.0 wheel index:
+#   pip install -r requirements/train.txt --extra-index-url https://download.pytorch.org/whl/cu130
+# DeepGEMM is built from source (see odyssey/training/stack) and is not listed here.
+torch==2.14.0
+triton==3.8.0
+transformer-engine==2.21.0
+quack-kernels==0.6.5
+numpy==2.5.5
+tokenizers==0.23.3
+einops==0.8.2
+huggingface-hub==2.5.0
