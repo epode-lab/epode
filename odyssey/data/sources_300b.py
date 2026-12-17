@@ -16,7 +16,7 @@ S = {
                           license="unclear (to confirm); remove before any commercial release"),
     "zh_textbooks": dict(repo="Chinese school textbooks", chunk="zhed_c000", lang="zh", license="unclear (to confirm); remove before any commercial release"),
     "kelm2": dict(repo="google-research-datasets/KELM-corpus (concatenated per entity)", chunk="kelm2_c000", lang="en", license="cc-by-sa-2.0",
-                  note="model-written (T5) verbalisation of Wikidata; re-audit 2026-12-17 found invented facts and broken characters"),
+                  note="model-written (T5) verbalisation of Wikidata; re-audit 2026-12-17 found invented facts and broken characters; removed from mix v1.5b (step 34,250)"),
     # mathematics and algorithms, human-written
     "mathnet": dict(repo="MathNet olympiad problems with official solutions", chunk="mathh_c000", lang="en", license="cc-by-4.0"),
     "naturalproofs": dict(repo="wellecks/naturalproofs", chunk="mathh_c000", lang="en", license="mixed per source (ProofWiki CC BY-SA; to confirm)"),

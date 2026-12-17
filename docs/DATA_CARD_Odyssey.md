@@ -13,12 +13,12 @@ and the data items of the Model Openness Framework.
 | Tokens per step | 4,194,304 (1,024 sequences × 4,096 tokens) |
 | Trained so far | about 143B tokens (step 34,060, 17 Dec 2026) |
 | Planned | 300B tokens (step 71,526): constant learning rate to 270B, linear decay over the last 30B |
-| Current mix | v1.5, 150 chunks in 41 groups, used from step 34,250 |
+| Current mix | v1.5b, 149 chunks in 41 groups, used from step 34,250 |
 | Distinct tokens in the current mix's chunks | about 600B (large web groups are sampled at well under one pass; small, high-value groups are repeated) |
 | Languages | English about 69 % of the mix (including most mathematics), Chinese about 16 %, source code about 15 % |
 | Data not released | the processed training data is not redistributed. Sources are listed below so that the corpus can be rebuilt from them |
 
-## 2. Composition (mix v1.5)
+## 2. Composition (mix v1.5; v1.5b used from step 34,250 is the same without the 0.20 % KELM chunk, whose share went to nemohq)
 
 Share = fraction of training tokens drawn from the group. Tokens = size of the group's chunks after filtering (one pass).
 
@@ -55,7 +55,7 @@ Share = fraction of training tokens drawn from the group. Tokens = size of the g
 
 Earlier phases (steps 0–33,500) used the mixes described in the technical report (§5.1); the main changes since are the 300B mix
 (v1.0, 16 Dec) and four additions: v1.3 (reading, logic, semantics, classical Chinese), v1.4 (verified model solutions), v1.5 (all benchmark
-training splits in several answer formats, ECQA and e-SNLI explanations, textbook share 0.25 → 0.5 %).
+training splits in several answer formats, ECQA and e-SNLI explanations, textbook share 0.25 → 0.5 %), v1.5b (KELM text removed).
 
 ## 3. Collection and processing
 
@@ -87,8 +87,8 @@ training splits in several answer formats, ECQA and e-SNLI explanations, textboo
 A candidate source was rejected on 17 Dec 2026 after reading samples: the KELM generated corpus (Wikidata triples verbalised by T5) in its
 raw form contained facts absent from the triples, broken characters and unnatural sentences. An earlier, concatenated KELM build (0.34B
 tokens, 0.20 % of mix v1.5) had passed the quality gate in December; a re-audit the same day found the same failure modes (broken
-characters in 4 of 14 sampled documents, wrong facts, contradictory values for one entity, "X is a human being"). Its removal from the
-mix is pending.
+characters in 4 of 14 sampled documents, wrong facts, contradictory values for one entity, "X is a human being"), so it is removed
+from step 34,250 (mix v1.5b); before that it was trained at 0.1–0.2 % of tokens from step 29,500.
 
 ## 5. Benchmark training splits (disclosure)
 
