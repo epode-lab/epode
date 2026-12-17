@@ -30,7 +30,7 @@ def build_tokenizer(kind, tokenizer_path=None):
         ordinary = enc.encode_ordinary
         vocab, eot, end = 100352, 100257, 100265
         controls = {"<|endoftext|>": eot, "<|im_start|>": 100264, "<|im_end|>": end}
-        roles = {r: [100264] + ordinary(r + "\n") for r in ("system", "assistant")}
+        roles = {r: [100264] + ordinary(r + "\n") for r in ("system", "user", "assistant")}
         def decode_plain(ids):
             return enc.decode(ids)
         ordinary_id = lambda i: 0 <= i < 100256
@@ -52,7 +52,7 @@ def build_tokenizer(kind, tokenizer_path=None):
             if any(i < 32 or i >= vocab for i in ids):
                 raise ValueError("Plain user content became a control ID")
             return ids
-        roles = {r: [i] + ordinary("\n") for r, i in {"system": 6, "assistant": 5}.items()}
+        roles = {r: [i] + ordinary("\n") for r, i in {"system": 6, "user": 4, "assistant": 5}.items()}
         decode_plain = lambda ids: codec.decode(ids, skip_special_tokens=False)
         ordinary_id = lambda i: 32 <= i < vocab
         identity = {"family": "bpe65536_r1", "sha256": SAGA_65536_SHA} if saga else {"family": "bpe49152", "sha256": NATIVE_49152_SHA}

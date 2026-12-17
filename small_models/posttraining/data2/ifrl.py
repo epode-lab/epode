@@ -71,8 +71,8 @@ def build(name, n, k, seed):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
             msgs = []
             for t, u in enumerate(r["user_turns"][:-1]):
-                msgs += [{"role": "content": u}, {"role": "assistant", "content": PLACE[r["lang"]]}]
-            msgs.append({"role": "content": r["user_turns"][-1]})
+                msgs += [{"role": "user", "content": u}, {"role": "assistant", "content": PLACE[r["lang"]]}]
+            msgs.append({"role": "user", "content": r["user_turns"][-1]})
             for j in range(k):
                 mx = int(os.environ.get("IFRL_MAXNEW", "1024"))
                 if long_need(r["checks"][-1]) > 1200:
@@ -126,7 +126,7 @@ def rescue(name):
         for pid, outs in outputs_by_prompt(name).items():
             r = P[pid]
             if all(check(r, y, f) is not None for y, f in outs):
-                g.write(json.dumps(dict(id=pid, messages=[{"role": "content": r["user_turns"][-1]}], max_new=1536),
+                g.write(json.dumps(dict(id=pid, messages=[{"role": "user", "content": r["user_turns"][-1]}], max_new=1536),
                                    ensure_ascii=False) + "\n"); n += 1
     print("IFRL_RESCUE", name, n, "all-fail prompts sent to the teacher")
 
@@ -176,8 +176,8 @@ def assemble(name, seed=5):
         rj, why = bad[0] if bad[0][1] == "constraint" else rng.choice(bad)
         msgs = []
         for t, u in enumerate(r["user_turns"][:-1]):
-            msgs += [{"role": "content": u}, {"role": "assistant", "content": PLACE[r["lang"]]}]
-        msgs.append({"role": "content": r["user_turns"][-1]})
+            msgs += [{"role": "user", "content": u}, {"role": "assistant", "content": PLACE[r["lang"]]}]
+        msgs.append({"role": "user", "content": r["user_turns"][-1]})
         rows.append(dict(id=pid, kind="ifrl:" + why, messages=msgs, chosen=ch, rejected=rj))
     tp = f"{D}/pairs_{name}.teacher_out.jsonl"
     if os.path.exists(tp):  # rescue pairs for all-fail prompts
@@ -193,7 +193,7 @@ def assemble(name, seed=5):
             fails = [(y, check(r, y, f)) for y, f in by[pid]]
             fails = [x for x in fails if x[1] == "constraint"] or [x for x in fails if x[1] != "no_stop"] or fails
             rj, why = min(fails, key=lambda x: abs(len(x[0]) - len(t)))
-            rows.append(dict(id=pid + "_t", kind="ifrl_rescue:" + why, messages=[{"role": "content": r["user_turns"][-1]}],
+            rows.append(dict(id=pid + "_t", kind="ifrl_rescue:" + why, messages=[{"role": "user", "content": r["user_turns"][-1]}],
                              chosen=t, rejected=rj))
         print("IFRL_RESCUE_STATS", name, json.dumps(dict(tst)))
     rng.shuffle(rows)

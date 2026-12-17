@@ -108,7 +108,7 @@ def build(seed):
         t = TEACH[it["lang"]].format(ctxnote=(" (with a passage)" if it["lang"] == "en" else "（附材料）") if it.get("ctx") else "",
                                      gold_letter=g, gold_text=f"({it['opts'][it['gold']]})", block=user)
         reqs.append(dict(id=f"kn{i:06d}", src=it["src"], lang=it["lang"], gold=g, user=user, max_new=300,
-                         messages=[{"role": "content": t}]))
+                         messages=[{"role": "user", "content": t}]))
     with open(f"{D}/kngen.req.jsonl", "w") as f:
         for r in reqs:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -128,7 +128,7 @@ def assemble():
         st[q["src"] + (":ok" if ok else ":bad")] += 1
         if ok:
             out.write(json.dumps(dict(id="kn_" + o["id"], source="teacher_exam_train_v1:" + q["src"], category="knowledge", language=q["lang"],
-                                      messages=[{"role": "content": q["role": "assistant", "content": a}]),
+                                      messages=[{"role": "user", "content": q["user"]}, {"role": "assistant", "content": a}]),
                                  ensure_ascii=False) + "\n")
     print(json.dumps(dict(sorted(st.items()))))
 

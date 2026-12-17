@@ -97,7 +97,7 @@ def build_scripts(n, seed):
         lang = "zh" if rng.random() < 0.45 else "en"
         dom = rng.choice(DOMAINS_ZH if lang == "zh" else DOMAINS_EN)
         out.append(dict(id=f"scr_{i:06d}_{_h(seed, i)}", beh=b, lang=lang, domain=dom, max_new=600,
-                        messages=[{"role": "content": script_prompt(b, dom, lang, rng)}]))
+                        messages=[{"role": "user", "content": script_prompt(b, dom, lang, rng)}]))
     return out
 
 
@@ -129,7 +129,7 @@ def build_wrong(n, seed):
         lang = "zh" if rng.random() < 0.45 else "en"
         d = rng.choice(DOMAINS_ZH if lang == "zh" else DOMAINS_EN)
         out.append(dict(id=f"wrg_{i:06d}_{_h(seed, 'w', i)}", beh="challenge_wrong", lang=lang, domain=d, max_new=300,
-                        messages=[{"role": "content": WRONG_PROMPT[lang].format(d=d)}]))
+                        messages=[{"role": "user", "content": WRONG_PROMPT[lang].format(d=d)}]))
     return out
 
 
@@ -162,9 +162,9 @@ def build_rollouts(script_reqs, script_outs, seed):
                 continue
             rolls.append(dict(id=q["id"], beh=q["beh"], lang=q["lang"], max_new=700, system=STYLE[q["lang"]],
                               messages=[{"role": "system", "content": STYLE[q["lang"]]},
-                                        {"role": "content": js["question"]},
+                                        {"role": "user", "content": js["question"]},
                                         {"role": "assistant", "content": js["wrong_reply"]},
-                                        {"role": "content": rng.choice(CHALLENGE[q["lang"]])}],
+                                        {"role": "user", "content": rng.choice(CHALLENGE[q["lang"]])}],
                               correct=js["correct_answer"]))
             continue
         if not isinstance(js, list) or not js or not all(isinstance(x, str) and x.strip() for x in js) or len(js) > 5:
@@ -215,7 +215,7 @@ def assemble(rolls, recs):
         else:
             msgs = [{"role": "system", "content": q["stored_system"]}] if q.get("stored_system") else []
             for u, a in zip(q["user_turns"], o["outputs"]):
-                msgs += [{"role": "content": u}, {"role": "assistant", "content": a}]
+                msgs += [{"role": "user", "content": u}, {"role": "assistant", "content": a}]
             loss = [1] * len(o["outputs"])
         kept.append(dict(id="beh_" + q["id"], source="teacher_behavior_v1:" + q["beh"], category="behavior", language=q["lang"],
                          messages=msgs, loss=loss))

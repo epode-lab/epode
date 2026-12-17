@@ -144,7 +144,7 @@ def assemble(prefix):
                 continue
             msgs = [{"role": "system", "content": q["stored_system"]}] if q.get("stored_system") else []
             for u, a in zip(q["user_turns"], outs):
-                msgs += [{"role": "content": u}, {"role": "assistant", "content": a}]
+                msgs += [{"role": "user", "content": u}, {"role": "assistant", "content": a}]
             out.write(json.dumps(dict(id="dst_" + o["id"], source=f"teacher_distill_{prefix}_{TEACHER}:" + q["source"], category=q["cls"], difficulty=q["d"],
                                       language=q["lang"], messages=msgs), ensure_ascii=False) + "\n")
     print(json.dumps(dict(sorted(stats.items())), indent=0))

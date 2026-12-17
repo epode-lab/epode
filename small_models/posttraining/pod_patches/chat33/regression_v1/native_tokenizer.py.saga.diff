@@ -33,7 +33,7 @@
                      "<|system|>": 6, "<|reserved_0|>": end}
          def ordinary(text):
 @@ -53,7 +55,7 @@
-         roles = {r: [i] + ordinary("\n") for r, i in {"system": 6, "assistant": 5}.items()}
+         roles = {r: [i] + ordinary("\n") for r, i in {"system": 6, "user": 4, "assistant": 5}.items()}
          decode_plain = lambda ids: codec.decode(ids, skip_special_tokens=False)
          ordinary_id = lambda i: 32 <= i < vocab
 -        identity = {"family": "bpe49152", "sha256": NATIVE_49152_SHA}

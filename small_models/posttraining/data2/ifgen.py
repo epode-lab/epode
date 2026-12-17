@@ -160,7 +160,7 @@ def assemble():
                     break
             except Exception:
                 break
-            msgs += [{"role": "content": u}, {"role": "assistant", "content": a}]
+            msgs += [{"role": "user", "content": u}, {"role": "assistant", "content": a}]
             ok_turns += 1
         if len(q["user_turns"]) == 1:
             stats["single"] += 1; stats["single_pass"] += ok_turns
