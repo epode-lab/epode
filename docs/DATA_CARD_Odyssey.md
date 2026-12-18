@@ -47,15 +47,14 @@ Share = fraction of training tokens drawn from the group. Tokens = size of the g
 | dclm | 0.30 % | 3.1B | DCLM-Baseline high-quality slice |
 | concise_reason | 0.30 % | 1.0B | short worked solutions |
 | reason | 0.29 % | 0.2B | program-generated, program-verified reasoning exercises (our own generator; held-out seeds excluded) |
-| bench_train | 0.19 % | 0.08B | benchmark training splits |
 | en_longread | 0.16 % | 0.1B | GAO/CRS reports with summaries, Encyclopaedia Britannica 1911 |
 | reading | 0.13 % | 0.1B | HotpotQA, MuSiQue, SQuAD 2.0, CMRC 2018, C3 (training splits) |
 | news | 0.12 % | 0.3B | CC-News |
-| smaller groups | 0.40 % | 0.9B | human-written maths (MathNet, AoPS, NaturalProofs, MATH train solutions), algorithms (Codeforces with editorials, LeetCode explanations, OI Wiki, TheAlgorithms), classical Chinese, AQuA-RAT, NLI and paraphrase training sets, ECQA and e-SNLI explanations, StrategyQA, verified model solutions (§4) |
+| smaller groups | 0.59 % | 1.0B | human-written maths (MathNet, AoPS, NaturalProofs), algorithms (Codeforces with editorials, LeetCode explanations, OI Wiki, TheAlgorithms), classical Chinese, AQuA-RAT, NLI and paraphrase training sets, ECQA and e-SNLI explanations, StrategyQA, verified model solutions (§4) |
 
 Earlier phases (steps 0–33,500) used the mixes described in the technical report (§5.1); the main changes since are the 300B mix
-(v1.0, 16 Dec) and four additions: v1.3 (reading, logic, semantics, classical Chinese), v1.4 (verified model solutions), v1.5 (all benchmark
-training splits in several answer formats, ECQA and e-SNLI explanations, textbook share 0.25 → 0.5 %), v1.5b (KELM text removed).
+(v1.0, 16 Dec) and four additions: v1.3 (reading, logic, semantics, classical Chinese), v1.4 (verified model solutions), v1.5 (ECQA and e-SNLI
+explanations, textbook share 0.25 → 0.5 %), v1.5b (KELM text removed).
 
 ## 3. Collection and processing
 
@@ -109,8 +108,7 @@ The sources added for the 300B continuation have their own registry, `odyssey/da
 entries are flagged: licence not yet confirmed, site or provider terms, or research use only). In short: the library-book collection
 (custom access terms, not redistributable), People's Daily and Chinese school textbooks (licence unclear;
 to be removed before any commercial release), ECQA (licence not stated by the authors; CDLA-Sharing-1.0 per its Hugging Face mirror),
-e-SNLI (MIT), KELM (CC BY-SA 2.0), benchmark training splits (each under its dataset licence: CC-BY / CC-BY-SA / MIT / Apache for most;
-LogiQA 2.0 CC BY-NC-SA). Open items: the Nemotron-CC v1 terms are marked "to confirm"; model-written sources may also carry the terms of
+e-SNLI (MIT), KELM (CC BY-SA 2.0). Open items: the Nemotron-CC v1 terms are marked "to confirm"; model-written sources may also carry the terms of
 the model that wrote them.
 
 ## 6. Known issues

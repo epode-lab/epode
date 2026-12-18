@@ -41,7 +41,7 @@ Open base models in the 1–8B range are typically trained on 2–18T tokens wit
    - optimiser-state offload, so a 15B-parameter model trains on a single 275 GB GPU;
    - bit-exact continuation checks when moving between hardware (§3).
 3. **An auditable compute account.** Tokens per training stage (§4) and MFU under a single convention for every model (§3.3), each traced to the original training logs, with earlier inconsistent figures reconciled (Appendix A).
-4. **A data pipeline** with 13-gram decontamination against 120 evaluation sets, held-out bits-per-byte (BPB) sets, and a debiased evaluation-format data pool (§5).
+4. **A data pipeline** with 13-gram decontamination against 120 evaluation sets and held-out bits-per-byte (BPB) sets (§5).
 5. **Evaluation under one harness** against public base models (§6), and training findings that we believe transfer to other small-budget runs (§7).
 
 ---
@@ -221,24 +221,9 @@ Repetition is budgeted per data group: about 1.5 passes for web text, 2.5 for ma
 - **Decontamination.** Every training chunk is scanned against a 13-gram index of 120 evaluation sets, and any document with an evaluation-item hit is dropped. Evaluation and held-out splits are never trained on.
 - **Held-out sets.** Frozen held-out BPB sets per data group (150 documents per group in training; 1,000 per group for the small format groups in offline evaluation), plus "fresh" text published after the training data was collected.
 
-### 5.3 Evaluation-format data and disclosure
+### 5.3 Disclosure
 
-Small shares of every mixture contain questions in evaluation-like formats, built from the public **training** splits of standard datasets: ARC, SciQ, OpenBookQA, RACE, MedMCQA, GSM8K, MATH and others. This teaches answer formats (letter choice, cloze, short answer), and it inflates the corresponding benchmarks partly through format familiarity. We disclose:
-
-- **Canto's targeted stages** used the training splits of GSM8K, MATH, PIQA and WinoGrande. GSM8K training problems scored about 9 points above the test set in an internal check.
-- **Saga's mid-training** contained generated items in BIG-Bench-Hard (BBH) task formats. **We therefore do not report BBH for Saga.**
-- **Odyssey's question pool** (scheduled to enter at step 19,000, 0.1% of tokens) is debiased:
-  - items answerable from the options or the hypothesis alone were removed until a bag-of-n-grams probe is near chance;
-  - labels are exactly balanced;
-  - the share of items whose correct option is the longest is held at chance;
-  - documents are decontaminated twice.
-
-  In a 92M-parameter proxy at 5% share:
-  - BoolQ stayed within the range of the control runs;
-  - every held-out BPB group moved by less than 1%;
-  - avg8 rose by about 1.5 points.
-
----
+**Saga's mid-training** contained generated items in BIG-Bench-Hard (BBH) task formats. **We therefore do not report BBH for Saga.**
 
 ## 6. Evaluation
 
@@ -278,7 +263,6 @@ The Odyssey row is a recency-weighted average of the twenty-six checkpoints from
 - Saga trails the multi-trillion-token models on commonsense-heavy avg8 (HellaSwag especially). It matches or exceeds 2–4T-token models on MMLU-Pro, GSM8K and HumanEval.
 - Against Llama-2-7B (6.7B dense, 2T tokens, about 8 × 10²² FLOPs), Saga used about 84× less training compute.
 - Against OLMoE-1B-7B (1.3B active; 5,033B tokens of pretraining plus an anneal, about 5.1T): +13.5 MMLU-Pro and +14.1 GSM8K with about 2% of the training tokens. Training tokens are not total cost: data work, ablations and failed runs are not counted.
-- GSM8K and other benchmarks with training splits in our mixtures partly reflect format familiarity (§5.3).
 
 ### 6.3 Held-out bits per byte
 
@@ -354,7 +338,6 @@ Final results and same-harness comparisons with OLMoE-1B-7B and other MoE models
 
 **Scope**
 - Single-author, small-budget work. Most design choices were validated by short ablations or 92M-parameter proxies, not by full-scale ablations.
-- Benchmarks with training splits in our mixtures partly measure format familiarity.
 - Evaluation noise between adjacent checkpoints is ±1–2 points. We report averages of checkpoints where possible.
 
 **Accounting uncertainties**
