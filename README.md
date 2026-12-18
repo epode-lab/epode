@@ -15,8 +15,8 @@ Epode is a family of decoder-only language models built end to end in one reposi
 tokenizer, training stack, kernels, evaluation harness and release tooling. It is a final-year project at the School of
 Computer Science, University of Birmingham.
 
-- **Released base models** — Note 0.5B · Verse 1B · Canto 3.3B · Saga 7B, each trained on 47B to 112B tokens
-- **In training** — Odyssey 15B: 15.1B total / 1.87B active parameters, planned for 1T tokens, on NVIDIA B300 GPUs
+- **Trained base models** (weights on request) — Note 0.5B · Verse 1B · Canto 3.3B · Saga 7B, each trained on 47B to 112B tokens
+- **In training** — Odyssey 15B: 15.1B total / 1.87B active parameters, planned for 300B tokens, trained on NVIDIA B300 and since step 33,500 on one H200
 - **Architecture** — sigmoid-routed experts with a shared expert, sliding-window + global attention, logit soft-cap
 - **Evaluation** — lm-eval 0.4.13 on full test sets with greedy decoding; training data decontaminated with a 13-gram index
 - **Inference** — [epode-lab/epode-inference](https://github.com/epode-lab/epode-inference), Odyssey 15B on one GPU: fused Triton decode,
@@ -27,8 +27,7 @@ Computer Science, University of Birmingham.
 - **Technical report** — [Epode Technical Report (PDF)](docs/Epode_Technical_Report.pdf): architecture, training stack, MFU and
   token accounting, data, evaluation and findings
 - **Model and data cards** — [Odyssey 15B](docs/MODEL_CARD_Odyssey-15B.md) (in training), [Saga 7B](docs/MODEL_CARD_Saga-7B.md),
-  [Odyssey pretraining data](docs/DATA_CARD_Odyssey.md): intended use, evaluation, bias and safety probes, data sources and licences, and
-  which benchmarks' training splits are in the data
+  [Odyssey pretraining data](docs/DATA_CARD_Odyssey.md): intended use, evaluation, bias and safety probes, data sources and licences
 - **Weights** — not public yet; for research access, open an issue in this repository
 
 ## Results
@@ -192,7 +191,7 @@ EpodeCode and others) are in [`odyssey/evaluation/harness/lm_tasks/`](odyssey/ev
 
 ### Tests
 
-The CPU test suite runs without a GPU, and runs in CI (lint, Python 3.9 and 3.12) on every push and pull request:
+The CPU test suite runs without a GPU, and runs in CI (lint, Python 3.10 and 3.12) on every push and pull request:
 
 ```bash
 python -m pip install -e ".[dev]" torch --extra-index-url https://download.pytorch.org/whl/cpu

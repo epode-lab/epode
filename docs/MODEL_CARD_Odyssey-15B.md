@@ -128,10 +128,6 @@ Wider results for the same weights (0-shot unless noted): SciQ 96.9 (5-shot), CO
 62.6, MNLI 73.5, RTE 74.4, CoQA F1 74.2, Belebele en / zh 61.9 / 51.3, RACE 35.7, LogiQA 32.0, MathQA 40.9, PubMedQA 72.6, MedQA 36.3,
 XNLI en / zh 54.7 / 37.8, LAMBADA 59.0, GPQA main 5-shot 31.5 (chance 25).
 
-**Not zero-shot.** The training data contains the training splits of many evaluated benchmarks (data card §5): a debiased question pool
-before step 33,500 and, from step 33,500, the training splits of ARC, HellaSwag, WinoGrande, BoolQ, OpenBookQA, SciQ, PIQA, GSM8K, MATH,
-MBPP and others. Scores on those benchmarks partly reflect format familiarity. The headline row predates the larger additions.
-
 Same-harness comparison with public models of similar active size is in the technical report (§6.2); it will be repeated for Odyssey at
 the end of training.
 

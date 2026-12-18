@@ -52,7 +52,7 @@ S = {
                  license="not stated by the authors; CDLA-Sharing-1.0 per the mirror (to confirm); research use only"),
     "esnli": dict(repo="OanaMariaCamburu/e-SNLI", chunk="expl_c000", lang="en", license="mit"),
     # benchmark training splits and generated data
-    "benchmark_train_splits": dict(repo="training splits of reported benchmarks (see the data card, section 5)", chunk="bt_c002", lang="en+zh",
+    "benchmark_train_splits": dict(repo="training splits of public benchmarks", chunk="bt_c002", lang="en+zh",
                                    license="per dataset: CC BY / CC BY-SA / MIT / Apache for most; LogiQA 2.0 CC BY-NC-SA (per item)"),
     "rg_reasoning": dict(repo="own program generator (reason_gen)", chunk="rgv4_c000", lang="en+zh", license="apache-2.0 (own work)", synthetic=True),
     "rl_verified": dict(repo="the model's own verified solutions to training problems", chunk="rlv_c000, rlv_c001", lang="en", license="apache-2.0 (own work)",

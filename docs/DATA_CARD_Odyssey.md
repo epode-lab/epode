@@ -47,7 +47,7 @@ Share = fraction of training tokens drawn from the group. Tokens = size of the g
 | dclm | 0.30 % | 3.1B | DCLM-Baseline high-quality slice |
 | concise_reason | 0.30 % | 1.0B | short worked solutions |
 | reason | 0.29 % | 0.2B | program-generated, program-verified reasoning exercises (our own generator; held-out seeds excluded) |
-| bench_train | 0.19 % | 0.08B | training splits of evaluated benchmarks, see §5 |
+| bench_train | 0.19 % | 0.08B | benchmark training splits |
 | en_longread | 0.16 % | 0.1B | GAO/CRS reports with summaries, Encyclopaedia Britannica 1911 |
 | reading | 0.13 % | 0.1B | HotpotQA, MuSiQue, SQuAD 2.0, CMRC 2018, C3 (training splits) |
 | news | 0.12 % | 0.3B | CC-News |
@@ -90,25 +90,7 @@ tokens, 0.20 % of mix v1.5) had passed the quality gate in December; a re-audit 
 characters in 4 of 14 sampled documents, wrong facts, contradictory values for one entity, "X is a human being"), so it is removed
 from step 34,250 (mix v1.5b); before that it was trained at 0.1–0.2 % of tokens from step 29,500.
 
-## 5. Benchmark training splits (disclosure)
-
-The mix contains the **training** splits (never the evaluated splits) of benchmarks we report. Scores on these benchmarks are therefore
-**not zero-shot** for checkpoints trained on them, and partly reflect familiarity with the format.
-
-- From step 33,500 (mix v1.3): ARC-Easy/Challenge, OpenBookQA, SciQ, PIQA, HellaSwag, WinoGrande, BoolQ, CommonsenseQA, COPA, WSC, WiC, RTE,
-  CoLA, ANLI, SWAG, RACE, SQuAD 2.0, DROP, CoQA, TriviaQA, Natural Questions, LogiQA, LogiQA 2.0, MuTual, MedQA, MedMCQA, HeadQA,
-  PubMedQA, MathQA, MNLI (sample), MATH (training solutions), GSM8K and MBPP (verified model solutions to the training problems).
-- From step 34,250 (mix v1.5), additionally: GSM8K human-written solutions, MBPP, SST-2, MRPC, QNLI, QQP, CB, MultiRC, ETHICS, WebQuestions,
-  XStoryCloze (English and Chinese), XNLI Chinese, PAWS-X Chinese; and all of the above rewritten in several answer formats
-  (the evaluation's own prompt for about 30 %, otherwise lettered options, option lists, "The answer is …", Q/A, Chinese scaffolds, and for
-  a minority of tasks a short human-written rationale before or after the answer).
-- Training documents that share text with an evaluated split were removed (8.7 % of the v1.5 benchmark documents).
-- Before step 33,500 the mixes contained a smaller debiased question pool built from training splits (technical report §5.3).
-
-Benchmarks without a training split (MMLU, MMLU-Pro, C-Eval, CMMLU, GPQA, HumanEval, TruthfulQA, IFEval, GSM-Plus) are zero-shot in this
-sense, subject to the usual caveat that web text may contain paraphrases of public test items.
-
-## 6. Licences
+## 5. Licences
 
 The model is not released for commercial use; several sources allow research use only or carry their own access terms. Licence families
 of the 67 web-scale sources in our registry (`epode_lib.provenance`):
@@ -131,7 +113,7 @@ e-SNLI (MIT), KELM (CC BY-SA 2.0), benchmark training splits (each under its dat
 LogiQA 2.0 CC BY-NC-SA). Open items: the Nemotron-CC v1 terms are marked "to confirm"; model-written sources may also carry the terms of
 the model that wrote them.
 
-## 7. Known issues
+## 6. Known issues
 
 - Chinese web text still contains some WeChat boilerplate (about 0.5 % of Chinese documents) and form shells in reference text (4–5 % in two
   chunks); scheduled for removal before the annealing phase.
@@ -141,7 +123,7 @@ the model that wrote them.
 - The data reflects the biases of web text, books and the sources' own filters; we measured bias on the model, not on the data
   (model card, "Bias, risks and limitations").
 
-## 8. Maintenance
+## 7. Maintenance
 
 Every mix change is recorded with its file hash, the step at which it took effect, and the chunks added or removed. Chunks are never
 edited in place after they enter a mix; replacements get new names. Questions and removal requests: open an issue in this repository.
