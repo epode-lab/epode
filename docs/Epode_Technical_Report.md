@@ -12,7 +12,7 @@ We describe Epode, a family of five sparse mixture-of-experts (MoE) language mod
 | Verse | 1.12B / 0.31B | 54.5B | NVIDIA B300 |
 | Canto | 3.30B / 0.87B | 112.4B | H100 cluster, then B300 |
 | Saga | 6.93B / 1.39B | 105.9B | NVIDIA B300 |
-| Odyssey | 15.1B / 1.87B | 1T planned, 140B so far | NVIDIA B300 |
+| Odyssey | 15.1B / 1.87B | 300B planned, 140B so far | NVIDIA B300, then H200 |
 
 **Compute.** The four completed models together used about 1.8 × 10²¹ training FLOPs: roughly 380 B300 GPU-hours plus at most about 800 H100 GPU-hours.
 
@@ -87,7 +87,7 @@ Odyssey therefore uses the widest model that fits, with moderately coarse expert
 | Canto, pretraining | Phase 1: 9 × H100 on three nodes (2 + 3 H100 NVL capped at 310 W, 4 H100 SXM). Phase 2: 8 × H100 on two 4-GPU nodes | Cross-node DiLoCo, hourly rounds. Deltas averaged within a node, then sent as int8 with error feedback; token-weighted outer average |
 | Canto, later stages | Long context on 4 × H100 SXM; targeted training on 1 × B300; mid-training on 2 × B300 | DiLoCo for mid-training |
 | Saga | 2 × B300 for the main run; 1 × B300 for later stages | DiLoCo, outer sync every 125 steps |
-| Odyssey | 2 × B300 to step 16,650; 1 × B300 since | Two-GPU model-parallel stack, then single GPU with optimiser offload |
+| Odyssey | 2 × B300 to step 16,650; 1 × B300 to step 33,500; 1 × H200 since | Two-GPU model-parallel stack, then single GPU with optimiser offload |
 
 **Optimisers.** All runs use Muon-family optimisers for weight matrices (Muon or NorMuon) and AdamW for embeddings and router parameters.
 
@@ -181,7 +181,7 @@ All counts follow from logged step counts and tokens per step. Each stage contri
 | | stable3 continuation, 8,000 steps | 8.39B | |
 | | mid41 to step 24,000, 16,000 steps | 16.78B | Released weights = weight average (x24q) |
 | | **Total** | **105.89B** | Side branches (anneal, mid40) not in the lineage |
-| **Odyssey** | Stable phase to step 24,500, × 4,194,304 | 102.76B | Planned 238,419 steps ≈ 1T tokens: stable to step 202,656, then mid-training and anneal stages at 8K–32K context |
+| **Odyssey** | Stable phase to step 24,500, × 4,194,304 | 102.76B | Planned 71,526 steps ≈ 300B tokens: constant learning rate to step 64,373 (270B), then linear decay to 0.1× at step 71,526 |
 
 ### Compute
 
@@ -193,7 +193,7 @@ All counts follow from logged step counts and tokens per step. Each stage contri
 | Saga | 9.7 × 10²⁰ | about 282 B300 h | Step counts × measured step time; lineage only |
 | **Completed four** | **1.8 × 10²¹** | **≈ 380 B300 h + ≤ 800 H100 h** | |
 | Odyssey (to step 24,500) | 1.28 × 10²¹ | about 282 B300 h | Training steps of the current lineage only: 2 GPUs to step 16,650 (192 h), then 1 GPU (except 340 steps on 2 GPUs) |
-| Odyssey (planned 1T) | 1.25 × 10²² | — | |
+| Odyssey (planned 300B) | 3.7 × 10²¹ | — | |
 
 ---
 
@@ -322,8 +322,8 @@ BPB scores identical bytes across tokenizers. *main_v2* is about 5,000 held-out 
 **Configuration.** Odyssey trains with:
 - 4M-token batches at 4,096 context;
 - peak LR 4 × 10⁻⁴ with 2,000 warmup steps;
-- a WSD schedule with a 35,763-step decay;
-- 238,419 planned steps (about 1T tokens), followed by mid-training at 8K–16K context and an anneal at 16K–32K context.
+- a WSD schedule: constant learning rate to step 64,373 (270B tokens), then linear decay to 0.1× over the last 7,153 steps;
+- 71,526 planned steps (about 300B tokens), on B300 to step 33,500 and on one H200 since.
 
 **Progress.** As of step 24,500 (102.8B tokens):
 - training loss is about 1.835 (250-step means) and still falling slowly; gradient norm stays at 0.029–0.030 with no spikes;
