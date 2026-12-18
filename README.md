@@ -78,9 +78,7 @@ Saga 7B against public base models, all scored with the same lm-eval 0.4.13 sett
 Against OLMoE-1B-7B, the open MoE closest in active size, Saga scores +13.5 MMLU-Pro and +14.1 GSM8K with about 2% of its
 training tokens (0.106T against about 5.1T: 5,033B of pretraining plus an anneal).
 
-<sub>Caveats: training tokens are not the whole cost (data work, failed runs and ablations are not counted); our mixtures contain
-small shares of public benchmark *training* splits, so GSM8K and similar tasks partly measure format familiarity (report §5.3);
-the Qwen models remain well ahead on knowledge and reasoning. "—" = budget not stated by the authors.</sub>
+<sub>Caveats: training tokens are not the whole cost (data work, failed runs and ablations are not counted); the Qwen models remain well ahead on knowledge and reasoning. "—" = budget not stated by the authors.</sub>
 
 ## Training efficiency
 

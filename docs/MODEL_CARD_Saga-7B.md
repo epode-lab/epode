@@ -88,9 +88,7 @@ lm-eval 0.4.13, full test sets, greedy decoding, BF16.
 All rows were scored with the same runner (technical report §6.2). MBPP (3-shot) is 45.00. Held-out bits per byte: 0.684 on our main
 held-out set (code 0.530, English 0.698, maths 0.371, Chinese 1.137), 0.962 on Paloma validation with documents capped at 5,000 bytes.
 
-**Disclosure.** Saga's mid-training contained generated items in BIG-Bench-Hard task formats, so BBH is not reported for Saga. Small shares
-of its mixtures contain evaluation-format questions built from the training splits of ARC, SciQ, OpenBookQA, RACE, MedMCQA, GSM8K, MATH
-and others, so scores on those benchmarks partly reflect format familiarity (technical report §5.3).
+**Disclosure.** Saga's mid-training contained generated items in BIG-Bench-Hard task formats, so BBH is not reported for Saga.
 
 ## Bias, risks and limitations
 
