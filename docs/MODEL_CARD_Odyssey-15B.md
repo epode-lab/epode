@@ -39,7 +39,7 @@ model-index:
 # Odyssey 15B (base, in training)
 
 Odyssey 15B is a sparse mixture-of-experts language model for English, Chinese, code and mathematics, trained from scratch by Epode.
-**It is still training** (about 144B of a planned 300B tokens on 18 December 2026). This card describes the current state and will be
+**It is still training** (about 146B of a planned 300B tokens on 19 December 2026). This card describes the current state and will be
 updated when the run ends. Odyssey is a **base model**: it continues text and follows few-shot patterns; it has had no instruction tuning,
 preference tuning or safety tuning.
 
@@ -100,9 +100,10 @@ expressions); strict string matching of the few-shot closing phrase is shown in 
 The headline row is a recency-weighted average of the 26 checkpoints from step 21,000 to 33,500 (technical report §6.1), measured before
 any learning-rate decay. It carries a small selection effect (the weighting was picked among four on these benchmarks).
 
-Extending that average with the checkpoints of steps 33,750, 34,000 and 34,250 (weights 13, 15 and 17, 144B tokens) gives: avg8 70.13,
-MMLU 51.14, MMLU-Pro 25.19, GSM8K 55.12, GSM-Plus 34.41, MATH 35.66 (strict 12.56), HumanEval 42.68, MBPP 43.60; held-out bits per byte
-0.5427 (mean of 22 data groups, 500 unseen documents each; 0.5431 for the same average stopped at step 34,000). The rest of this card refers to
+Extending that average with the checkpoints of steps 33,750 to 34,750 (weights 13, 15, 17, 19 and 21, 146B tokens) gives: avg8 70.36,
+MMLU 51.13, MMLU-Pro 25.41, GSM8K 56.71, GSM-Plus 33.13, MATH 36.26 (strict 8.12), HumanEval 43.29, MBPP 44.00; held-out bits per byte
+0.5421 (mean of 22 data groups, 500 unseen documents each; 0.5427 for the same average stopped at step 34,250). Strict MATH matching fell
+because recent checkpoints close fewer answers with the few-shot phrase, while `math_verify` accuracy rose. The rest of this card refers to
 the 26-checkpoint average.
 
 | Benchmark | Odyssey 15B (140B tokens) | Saga 7B (106B tokens) |
