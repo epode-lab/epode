@@ -39,7 +39,7 @@ model-index:
 # Odyssey 15B (base, in training)
 
 Odyssey 15B is a sparse mixture-of-experts language model for English, Chinese, code and mathematics, trained from scratch by Epode.
-**It is still training** (about 151B of a planned 300B tokens on 20 December 2026). This card describes the current state and will be
+**It is still training** (about 153B of a planned 300B tokens on 20 December 2026). This card describes the current state and will be
 updated when the run ends. Odyssey is a **base model**: it continues text and follows few-shot patterns; it has had no instruction tuning,
 preference tuning or safety tuning.
 
@@ -100,9 +100,9 @@ expressions); strict string matching of the few-shot closing phrase is shown in 
 The headline row is a recency-weighted average of the 26 checkpoints from step 21,000 to 33,500 (technical report §6.1), measured before
 any learning-rate decay. It carries a small selection effect (the weighting was picked among four on these benchmarks).
 
-Extending that average with the checkpoints of steps 33,750 to 35,750 (every 250 steps, weights 13 to 29, 150B tokens) gives: avg8 70.24,
-MMLU 51.57, MMLU-Pro 25.66, GSM8K 58.53, GSM-Plus 32.50, MATH 36.86 (strict 8.60), HumanEval 44.51, MBPP 44.20; held-out bits per byte
-0.5407 (mean of 22 data groups, 500 unseen documents each; 0.5421 for the same average stopped at step 34,750). Strict MATH matching fell
+Extending that average with the checkpoints of steps 33,750 to 36,250 (every 250 steps, weights 13 to 33, 152B tokens) gives: avg8 70.49,
+MMLU 51.57, MMLU-Pro 25.88, GSM8K 57.85, GSM-Plus 32.17, MATH 36.54 (strict 8.86), HumanEval 46.34, MBPP 44.60; held-out bits per byte
+0.5401 (mean of 22 data groups, 500 unseen documents each; 0.5421 for the same average stopped at step 34,750). Strict MATH matching fell
 because recent checkpoints close fewer answers with the few-shot phrase, while `math_verify` accuracy rose. The rest of this card refers to
 the 26-checkpoint average.
 
