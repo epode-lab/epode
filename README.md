@@ -71,7 +71,8 @@ base-model comparison. Later experiments (Saga 7B English chat, post-training v1
 ![Training loss of every Epode model against tokens trained](assets/family_loss.svg)
 
 Per-token training loss against tokens trained. Steps in a curve are data-mix changes between phases (decay,
-mid-training); Canto 3.3B shows its mid-training only. The models use different tokenizers (Note / Verse 49k,
+mid-training). Canto 3.3B's pretraining log was not kept: its curve before 108B tokens is estimated from Odyssey's curve,
+scaled to meet Canto's recorded mid-training. The models use different tokenizers (Note / Verse 49k,
 Saga / Odyssey 65k, Canto `cl100k_base`), so the curves compare how each run progressed, not loss values across models.
 
 ## Compute efficiency
