@@ -1,0 +1,13 @@
+{
+ "model_dir": "/opt/posttrain_v1/runs/010_sft50m_B_lr5e5/final",
+ "pairs": "/opt/posttrain_v1/data/pairs_note.jsonl",
+ "replay": "/opt/posttrain_v1/data/mix_note_v1_50m/train.jsonl",
+ "out": "/opt/posttrain_v1/runs/2note_dpo",
+ "lr": 3e-06,
+ "beta": 0.1,
+ "sft_weight": 0.05,
+ "replay_weight": 0.5,
+ "micro_bs": 8,
+ "grad_accum": 4,
+ "epochs": 1
+}

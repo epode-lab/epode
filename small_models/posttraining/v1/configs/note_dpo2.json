@@ -1,0 +1,13 @@
+{
+ "model_dir": "/opt/posttrain_v1/runs/5note_ifsft/final",
+ "pairs": "/opt/posttrain_v1/data/pairs2_note.jsonl",
+ "replay": "/opt/posttrain_v1/data/ifsft_note_train.jsonl",
+ "out": "/opt/posttrain_v1/runs/5note_dpo2",
+ "lr": 5e-06,
+ "beta": 0.1,
+ "sft_weight": 0.05,
+ "replay_weight": 0.5,
+ "micro_bs": 4,
+ "grad_accum": 8,
+ "epochs": 2
+}

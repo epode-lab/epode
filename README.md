@@ -16,6 +16,7 @@ tokenizer, training stack, kernels, evaluation harness and release tooling. It i
 Computer Science, University of Birmingham.
 
 - **Trained base models** (weights on request) — Note 0.5B · Verse 1B · Canto 3.3B · Saga 7B, each trained on 47B to 112B tokens
+- **Post-trained chat models** — Note, Verse, Canto and Saga 7B Instruct; results of every post-training run in [`docs/POSTTRAINING_RESULTS.md`](docs/POSTTRAINING_RESULTS.md)
 - **In training** — Odyssey 15B: 15.1B total / 1.87B active parameters, planned for 300B tokens, trained on NVIDIA B300 and since step 33,500 on one H200
 - **Architecture** — sigmoid-routed experts with a shared expert, sliding-window + global attention, logit soft-cap
 - **Evaluation** — lm-eval 0.4.13 on full test sets with greedy decoding; training data decontaminated with a 13-gram index
@@ -49,6 +50,21 @@ The Odyssey 15B row is a recency-weighted average of the twenty-six checkpoints 
 a snapshot of a run at 146B of 300B planned tokens, before any learning-rate decay. Recency weighting itself was chosen on one half of the benchmark items and confirmed on the other half (§8 of the technical report); the steeper weights used here were picked at step 33,500 among four weightings compared on these same benchmarks (avg8: uniform 69.00, weights 2–6 69.31, last four checkpoints only 69.33, weights 3–11 69.63), so the row carries a small selection effect. Bold = best in the column.</sub>
 
 ![Epode base models across benchmark tasks](assets/epode_base_benchmarks.svg)
+
+### Post-trained models
+
+| Model | IFEval | GSM8K (chat) | natural stop % | repetition % | MMLU (5-shot) |
+|---|---:|---:|---:|---:|---:|
+| Note 0.5B Instruct | 47.1 | 6.6 | 99.0 | 0.7 | 32.0 |
+| Verse 1B Instruct | 49.0 | 25.5 | 98.3 | 0.3 | 39.5 |
+| Canto 3.3B Instruct | 58.4 | 47.8 | 98.3 | 1.0 | 47.1 |
+| Saga 7B Instruct | 69.1 | 69.6 | 99.0 | 1.0 | 54.9 |
+
+<sub>IFEval prompt-level strict; GSM8K 0-shot in chat format; natural stop and repetition on 300 open chat prompts. Each
+model card ([Note](docs/MODEL_CARD_Note-0.5B-Instruct.md), [Verse](docs/MODEL_CARD_Verse-1B-Instruct.md),
+[Canto](docs/MODEL_CARD_Canto-3.3B-Instruct.md), [Saga](docs/MODEL_CARD_Saga-7B-Instruct.md)) gives its protocol and the
+base-model comparison. Later experiments (Saga 7B English chat, post-training v1) are in
+[`docs/POSTTRAINING_RESULTS.md`](docs/POSTTRAINING_RESULTS.md).</sub>
 
 ## Training loss
 
@@ -118,12 +134,12 @@ epode/
 │   └── experiments/        ablations: architecture search, dense 1B, layer redundancy, expert transplant, …
 ├── saga/                   Saga 7B
 │   ├── pretraining/        pretraining phases, evaluation, weight averaging and export
-│   └── posttraining/       chat, code, pruning and dense-distillation experiments
+│   └── posttraining/       chat, English chat (chat_en/), code, pruning and dense-distillation experiments
 ├── small_models/           Note 0.5B, Verse 1B, Canto 3.3B
 │   ├── pretraining/        data builds, training, evaluation and charts
-│   └── posttraining/       post-training and its evaluation
+│   └── posttraining/       post-training and its evaluation; the second pipeline in v1/
 ├── release/                model cards, Hugging Face export and release checks
-├── docs/                   technical report (PDF and Markdown source)
+├── docs/                   technical report, model cards, post-training results
 ├── results/                charts and the data behind them
 ├── research/               benchmark-gain predictor, long-context self-extend
 ├── tools/                  serving and auditing utilities

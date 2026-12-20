@@ -1,0 +1,14 @@
+{
+ "model_dir": "/opt/posttrain_v1/weights/Canto-3.3B-Instruct",
+ "pairs": "/opt/posttrain_v1/data/teacher_canto/pairs.jsonl",
+ "replay": "/opt/posttrain_v1/data/teacher_canto/all_train.jsonl",
+ "out": "/opt/posttrain_v1/runs/4canto_dpo",
+ "lr": 1e-06,
+ "beta": 0.1,
+ "sft_weight": 0.05,
+ "replay_weight": 0.5,
+ "micro_bs": 2,
+ "grad_accum": 16,
+ "epochs": 1,
+ "max_steps": 500
+}

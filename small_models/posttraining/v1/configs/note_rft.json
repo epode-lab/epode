@@ -1,0 +1,20 @@
+{
+ "experiment": "note-rft",
+ "model_dir": "/opt/posttrain_v1/runs/2note_dpo/final",
+ "train": "/opt/posttrain_v1/data/rft_note_train.jsonl",
+ "dev": "/opt/posttrain_v1/data/mix_note_v1_50m/dev.jsonl",
+ "out": "/opt/posttrain_v1/runs/3note_rft",
+ "lr": 8e-06,
+ "weight_decay": 0.0,
+ "epochs": 1,
+ "micro_tokens": 16000,
+ "grad_accum": 1,
+ "warmup_ratio": 0.05,
+ "min_lr_ratio": 0.1,
+ "eval_every": 100,
+ "save_every": 0,
+ "router_lr_mult": 0.1,
+ "init_special": false,
+ "compile": true,
+ "log_every": 20
+}

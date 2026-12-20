@@ -1,0 +1,12 @@
+{
+ "out": "/opt/posttrain_v1/data/teacher_v1_zh",
+ "raw_dir": "/opt/posttrain_v1/data/raw",
+ "tokenizer": "/opt/posttrain_v1/weights/Note-0.5B-Base/tokenizer.json",
+ "decontam_index": "/opt/posttrain_v1/data/decontam/index_v1e.pkl",
+ "seed": 1220,
+ "max_user": 1024,
+ "per_source": {
+  "smoltalk_zh": 40000,
+  "alpaca_zh": 15000
+ }
+}

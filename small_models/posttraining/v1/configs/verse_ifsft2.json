@@ -1,0 +1,21 @@
+{
+ "experiment": "verse-ifsft2",
+ "model_dir": "/opt/posttrain_v1/runs/5verse_ifsft/final",
+ "train": "/opt/posttrain_v1/data/ifsft2_verse_train.jsonl",
+ "dev": "/opt/posttrain_v1/data/mix_verse_v1/dev.jsonl",
+ "out": "/opt/posttrain_v1/runs/6verse_ifsft2",
+ "lr": 1.5e-05,
+ "weight_decay": 0.0,
+ "epochs": 1,
+ "micro_tokens": 16000,
+ "grad_accum": 1,
+ "warmup_ratio": 0.03,
+ "min_lr_ratio": 0.1,
+ "eval_every": 400,
+ "save_every": 0,
+ "router_lr_mult": 0.1,
+ "init_special": false,
+ "compile": true,
+ "log_every": 20,
+ "max_steps": 900
+}

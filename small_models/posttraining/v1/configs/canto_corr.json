@@ -1,0 +1,22 @@
+{
+ "experiment": "canto-corr",
+ "model_dir": "/opt/posttrain_v1/weights/Canto-3.3B-Instruct",
+ "train": "/opt/posttrain_v1/data/teacher_canto/corr_train.jsonl",
+ "dev": "/opt/posttrain_v1/data/teacher_canto/dev.jsonl",
+ "out": "/opt/posttrain_v1/runs/4canto_corr",
+ "lr": 3e-06,
+ "weight_decay": 0.0,
+ "epochs": 1,
+ "micro_tokens": 8000,
+ "grad_accum": 2,
+ "warmup_ratio": 0.05,
+ "min_lr_ratio": 0.1,
+ "eval_every": 100,
+ "save_every": 0,
+ "router_lr_mult": 0.1,
+ "init_special": false,
+ "compile": true,
+ "pad_id": 100257,
+ "log_every": 20,
+ "max_steps": 900
+}

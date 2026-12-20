@@ -1,0 +1,15 @@
+{
+ "gsm8k_chat": 26.69,
+ "gsm8k_stop": 97.8,
+ "math500_chat": 14.4,
+ "open_en_stop": 89.5,
+ "open_en_loop": 11.0,
+ "open_en_len_tok": 220.9,
+ "open_zh_stop": 89.0,
+ "open_zh_loop": 4.0,
+ "open_zh_len_tok": 164.0,
+ "open_all_stop": 89.33,
+ "open_all_loop": 8.67,
+ "open_all_len_tok": 201.9,
+ "seconds": 263
+}

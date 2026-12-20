@@ -1,0 +1,13 @@
+{
+ "model_dir": "/opt/posttrain_v1/runs/020_verse_sft_B_lr3e5/final",
+ "pairs": "/opt/posttrain_v1/data/pairs_verse.jsonl",
+ "replay": "/opt/posttrain_v1/data/mix_verse_v1/train.jsonl",
+ "out": "/opt/posttrain_v1/runs/2verse_dpo",
+ "lr": 2e-06,
+ "beta": 0.1,
+ "sft_weight": 0.05,
+ "replay_weight": 0.5,
+ "micro_bs": 8,
+ "grad_accum": 4,
+ "epochs": 1
+}
