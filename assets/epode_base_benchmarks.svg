@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 762" width="1760" height="762" font-family="Georgia, 'Times New Roman', serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 784" width="1760" height="784" font-family="Georgia, 'Times New Roman', serif">
 <title>Epode base models across benchmark tasks</title>
 <desc>Grouped bars: Note 0.5B, Verse 1B, Canto 3.3B and Saga 7B base models, and Odyssey 15B (still in training, hatched), on avg8, five commonsense and reading tasks, MMLU, MMLU-Pro, GSM8K, HumanEval and MBPP.</desc>
 <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f8d3e2"/><rect width="3.2" height="7" fill="#e24d8b"/></pattern></defs>
-<rect width="1760" height="762" rx="14" fill="#fcfcfb"/>
+<rect width="1760" height="784" rx="14" fill="#fcfcfb"/>
 <text x="56.0" y="58.0" font-size="34" text-anchor="start" fill="#0b0b0b" font-weight="bold">Epode base models across benchmark tasks</text>
 <text x="56.0" y="90.0" font-size="17" text-anchor="start" fill="#52514e" font-weight="normal">Five sparse mixture-of-experts models · same evaluation protocol · hatched = Odyssey 15B, still in training (a snapshot, not final)</text>
 <rect x="56" y="114" width="20" height="20" rx="4" fill="#2a78d6"/>
@@ -19,7 +19,7 @@
 <text x="1094.0" y="151.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">6.93B total / 1.39B active / 106B tokens</text>
 <rect x="1400" y="114" width="20" height="20" rx="4" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"/>
 <text x="1430.0" y="130.0" font-size="19" text-anchor="start" fill="#0b0b0b" font-weight="bold">Odyssey 15B · in training</text>
-<text x="1430.0" y="151.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">15.1B total / 1.87B active / 152B of 300B tokens</text>
+<text x="1430.0" y="151.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">15.1B total / 1.87B active / 156B of 300B tokens</text>
 <rect x="116" y="172" width="144" height="396" fill="#efefec"/>
 <line x1="112" x2="1732" y1="568.0" y2="568.0" stroke="#e6e5e1" stroke-width="1"/>
 <text x="100.0" y="573.0" font-size="14" text-anchor="end" fill="#7a7974" font-weight="normal">0</text>
@@ -45,8 +45,8 @@
 <text x="191.0" y="298.3" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">67.4</text>
 <path d="M204.5,568 V295.8 Q204.5,291.8 208.5,291.8 H223.5 Q227.5,291.8 227.5,295.8 V568 Z" fill="#6250d6"><title>Saga 7B · avg8: 70.8</title></path>
 <text x="216.0" y="284.8" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">70.8</text>
-<path d="M229.5,568 V297.1 Q229.5,293.1 233.5,293.1 H248.5 Q252.5,293.1 252.5,297.1 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · avg8: 70.5 (snapshot of a run in progress)</title></path>
-<text x="241.0" y="286.1" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">70.5</text>
+<path d="M229.5,568 V295.6 Q229.5,291.6 233.5,291.6 H248.5 Q252.5,291.6 252.5,295.6 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · avg8: 70.9 (snapshot of a run in progress)</title></path>
+<text x="241.0" y="284.6" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">70.9</text>
 <text x="191.0" y="594.0" font-size="16.5" text-anchor="middle" fill="#0b0b0b" font-weight="bold">avg8</text>
 <text x="191.0" y="615.0" font-size="13.5" text-anchor="middle" fill="#7a7974" font-weight="normal">8 tasks</text>
 <path d="M289.5,568 V392.9 Q289.5,388.9 293.5,388.9 H308.5 Q312.5,388.9 312.5,392.9 V568 Z" fill="#2a78d6"><title>Note 0.5B · HellaSwag: 45.9</title></path>
@@ -57,8 +57,8 @@
 <text x="351.0" y="294.9" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">68.2</text>
 <path d="M364.5,568 V287.9 Q364.5,283.9 368.5,283.9 H383.5 Q387.5,283.9 387.5,287.9 V568 Z" fill="#6250d6"><title>Saga 7B · HellaSwag: 72.9</title></path>
 <text x="376.0" y="276.9" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">72.9</text>
-<path d="M389.5,568 V302.0 Q389.5,298.0 393.5,298.0 H408.5 Q412.5,298.0 412.5,302.0 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · HellaSwag: 69.2 (snapshot of a run in progress)</title></path>
-<text x="401.0" y="291.0" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">69.2</text>
+<path d="M389.5,568 V300.1 Q389.5,296.1 393.5,296.1 H408.5 Q412.5,296.1 412.5,300.1 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · HellaSwag: 69.7 (snapshot of a run in progress)</title></path>
+<text x="401.0" y="289.1" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">69.7</text>
 <text x="351.0" y="594.0" font-size="16.5" text-anchor="middle" fill="#0b0b0b" font-weight="bold">HellaSwag</text>
 <path d="M427.5,568 V302.3 Q427.5,298.3 431.5,298.3 H446.5 Q450.5,298.3 450.5,302.3 V568 Z" fill="#2a78d6"><title>Note 0.5B · PIQA: 69.2</title></path>
 <text x="439.0" y="291.3" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">69.2</text>
@@ -79,8 +79,8 @@
 <text x="627.0" y="313.8" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">63.4</text>
 <path d="M640.5,568 V316.2 Q640.5,312.2 644.5,312.2 H659.5 Q663.5,312.2 663.5,316.2 V568 Z" fill="#6250d6"><title>Saga 7B · WinoGrande: 65.6</title></path>
 <text x="652.0" y="305.2" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">65.6</text>
-<path d="M665.5,568 V313.4 Q665.5,309.4 669.5,309.4 H684.5 Q688.5,309.4 688.5,313.4 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · WinoGrande: 66.3 (snapshot of a run in progress)</title></path>
-<text x="677.0" y="302.4" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">66.3</text>
+<path d="M665.5,568 V309.7 Q665.5,305.7 669.5,305.7 H684.5 Q688.5,305.7 688.5,309.7 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · WinoGrande: 67.3 (snapshot of a run in progress)</title></path>
+<text x="677.0" y="298.7" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">67.3</text>
 <text x="627.0" y="594.0" font-size="16.5" text-anchor="middle" fill="#0b0b0b" font-weight="bold">WinoGrande</text>
 <path d="M703.5,568 V306.8 Q703.5,302.8 707.5,302.8 H722.5 Q726.5,302.8 726.5,306.8 V568 Z" fill="#2a78d6"><title>Note 0.5B · BoolQ: 68.0</title></path>
 <text x="715.0" y="295.8" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">68.0</text>
@@ -90,8 +90,8 @@
 <text x="765.0" y="263.4" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">76.3</text>
 <path d="M778.5,568 V251.1 Q778.5,247.1 782.5,247.1 H797.5 Q801.5,247.1 801.5,251.1 V568 Z" fill="#6250d6"><title>Saga 7B · BoolQ: 82.3</title></path>
 <text x="790.0" y="240.1" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">82.3</text>
-<path d="M803.5,568 V265.6 Q803.5,261.6 807.5,261.6 H822.5 Q826.5,261.6 826.5,265.6 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · BoolQ: 78.6 (snapshot of a run in progress)</title></path>
-<text x="815.0" y="254.6" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">78.6</text>
+<path d="M803.5,568 V263.1 Q803.5,259.1 807.5,259.1 H822.5 Q826.5,259.1 826.5,263.1 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · BoolQ: 79.2 (snapshot of a run in progress)</title></path>
+<text x="815.0" y="252.1" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">79.2</text>
 <text x="765.0" y="594.0" font-size="16.5" text-anchor="middle" fill="#0b0b0b" font-weight="bold">BoolQ</text>
 <path d="M841.5,568 V431.2 Q841.5,427.2 845.5,427.2 H860.5 Q864.5,427.2 864.5,431.2 V568 Z" fill="#2a78d6"><title>Note 0.5B · ARC-Challenge: 36.1</title></path>
 <text x="853.0" y="420.2" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">36.1</text>
@@ -101,8 +101,8 @@
 <text x="903.0" y="374.7" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">47.8</text>
 <path d="M916.5,568 V381.0 Q916.5,377.0 920.5,377.0 H935.5 Q939.5,377.0 939.5,381.0 V568 Z" fill="#6250d6"><title>Saga 7B · ARC-Challenge: 49.0</title></path>
 <text x="928.0" y="370.0" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">49.0</text>
-<path d="M941.5,568 V365.7 Q941.5,361.7 945.5,361.7 H960.5 Q964.5,361.7 964.5,365.7 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · ARC-Challenge: 52.9 (snapshot of a run in progress)</title></path>
-<text x="953.0" y="354.7" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">52.9</text>
+<path d="M941.5,568 V363.0 Q941.5,359.0 945.5,359.0 H960.5 Q964.5,359.0 964.5,363.0 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · ARC-Challenge: 53.6 (snapshot of a run in progress)</title></path>
+<text x="953.0" y="352.0" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">53.6</text>
 <text x="903.0" y="594.0" font-size="16.5" text-anchor="middle" fill="#0b0b0b" font-weight="bold">ARC-Challenge</text>
 <path d="M1001.5,568 V432.9 Q1001.5,428.9 1005.5,428.9 H1020.5 Q1024.5,428.9 1024.5,432.9 V568 Z" fill="#2a78d6"><title>Note 0.5B · MMLU: 35.7</title></path>
 <text x="1013.0" y="421.9" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">35.7</text>
@@ -112,8 +112,8 @@
 <text x="1063.0" y="376.8" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">47.2</text>
 <path d="M1076.5,568 V356.0 Q1076.5,352.0 1080.5,352.0 H1095.5 Q1099.5,352.0 1099.5,356.0 V568 Z" fill="#6250d6"><title>Saga 7B · MMLU: 55.4</title></path>
 <text x="1088.0" y="345.0" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">55.4</text>
-<path d="M1101.5,568 V370.9 Q1101.5,366.9 1105.5,366.9 H1120.5 Q1124.5,366.9 1124.5,370.9 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · MMLU: 51.6 (snapshot of a run in progress)</title></path>
-<text x="1113.0" y="359.9" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">51.6</text>
+<path d="M1101.5,568 V369.9 Q1101.5,365.9 1105.5,365.9 H1120.5 Q1124.5,365.9 1124.5,369.9 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · MMLU: 51.8 (snapshot of a run in progress)</title></path>
+<text x="1113.0" y="358.9" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">51.8</text>
 <text x="1063.0" y="594.0" font-size="16.5" text-anchor="middle" fill="#0b0b0b" font-weight="bold">MMLU</text>
 <path d="M1139.5,568 V526.0 Q1139.5,522.0 1143.5,522.0 H1158.5 Q1162.5,522.0 1162.5,526.0 V568 Z" fill="#2a78d6"><title>Note 0.5B · MMLU-Pro: 11.8</title></path>
 <text x="1151.0" y="515.0" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">11.8</text>
@@ -123,8 +123,8 @@
 <text x="1201.0" y="485.2" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">19.4</text>
 <path d="M1214.5,568 V444.1 Q1214.5,440.1 1218.5,440.1 H1233.5 Q1237.5,440.1 1237.5,444.1 V568 Z" fill="#6250d6"><title>Saga 7B · MMLU-Pro: 32.8</title></path>
 <text x="1226.0" y="433.1" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">32.8</text>
-<path d="M1239.5,568 V471.1 Q1239.5,467.1 1243.5,467.1 H1258.5 Q1262.5,467.1 1262.5,471.1 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · MMLU-Pro: 25.9 (snapshot of a run in progress)</title></path>
-<text x="1251.0" y="460.1" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">25.9</text>
+<path d="M1239.5,568 V468.2 Q1239.5,464.2 1243.5,464.2 H1258.5 Q1262.5,464.2 1262.5,468.2 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · MMLU-Pro: 26.6 (snapshot of a run in progress)</title></path>
+<text x="1251.0" y="457.2" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">26.6</text>
 <text x="1201.0" y="594.0" font-size="16.5" text-anchor="middle" fill="#0b0b0b" font-weight="bold">MMLU-Pro</text>
 <path d="M1299.5,568 V552.5 Q1299.5,548.5 1303.5,548.5 H1318.5 Q1322.5,548.5 1322.5,552.5 V568 Z" fill="#2a78d6"><title>Note 0.5B · GSM8K: 5.0</title></path>
 <text x="1311.0" y="541.5" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">5.0</text>
@@ -158,8 +158,8 @@
 <text x="1637.0" y="440.9" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">30.8</text>
 <path d="M1650.5,568 V396.5 Q1650.5,392.5 1654.5,392.5 H1669.5 Q1673.5,392.5 1673.5,396.5 V568 Z" fill="#6250d6"><title>Saga 7B · MBPP: 45.0</title></path>
 <text x="1662.0" y="385.5" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">45.0</text>
-<path d="M1675.5,568 V398.1 Q1675.5,394.1 1679.5,394.1 H1694.5 Q1698.5,394.1 1698.5,398.1 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · MBPP: 44.6 (snapshot of a run in progress)</title></path>
-<text x="1687.0" y="387.1" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">44.6</text>
+<path d="M1675.5,568 V392.6 Q1675.5,388.6 1679.5,388.6 H1694.5 Q1698.5,388.6 1698.5,392.6 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · MBPP: 46.0 (snapshot of a run in progress)</title></path>
+<text x="1687.0" y="381.6" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">46.0</text>
 <text x="1637.0" y="594.0" font-size="16.5" text-anchor="middle" fill="#0b0b0b" font-weight="bold">MBPP</text>
 <text x="1637.0" y="615.0" font-size="13.5" text-anchor="middle" fill="#7a7974" font-weight="normal">3-shot</text>
 <line x1="112" x2="1732" y1="568" y2="568" stroke="#8d8c86" stroke-width="1.4"/>
@@ -173,5 +173,6 @@
 <text x="1493.0" y="658.0" font-size="16" text-anchor="middle" fill="#0b0b0b" font-weight="bold">Maths and code</text>
 <text x="112.0" y="696.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">avg8 = mean of HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA and SciQ (0-shot). MMLU / MMLU-Pro: 5-shot. GSM8K: 8-shot chain of thought, strict match. Code: pass@1.</text>
 <text x="112.0" y="718.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">Source: Epode base model cards; Saga 7B is the final 106B-token base checkpoint. lm-eval 0.4.13, full test sets, greedy decoding. Self-reported results, not leaderboard submissions.</text>
-<text x="112.0" y="740.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">Odyssey 15B is still training (152B of 300B planned tokens, constant learning rate, no decay yet): steep-ramp average of the checkpoints from step 21,000 to 36,250, same tasks and settings.</text>
+<text x="112.0" y="740.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">Odyssey 15B is still training (156B of 300B planned tokens, constant learning rate, no decay yet): steep-ramp average of the checkpoints from step 21,000 to 37,250, same tasks and settings;</text>
+<text x="112.0" y="762.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">its PIQA, GSM8K and HumanEval bars are from the average to step 36,250 (152B tokens), which scored higher on those three.</text>
 </svg>

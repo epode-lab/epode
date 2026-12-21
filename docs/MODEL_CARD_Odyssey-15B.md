@@ -103,7 +103,9 @@ any learning-rate decay. It carries a small selection effect (the weighting was 
 Extending that average with the checkpoints of steps 33,750 to 36,250 (every 250 steps, weights 13 to 33, 152B tokens) gives: avg8 70.49,
 MMLU 51.57, MMLU-Pro 25.88, GSM8K 57.85, GSM-Plus 32.17, MATH 36.54 (strict 8.86), HumanEval 46.34, MBPP 44.60; held-out bits per byte
 0.5401 (mean of 22 data groups, 500 unseen documents each; 0.5421 for the same average stopped at step 34,750). Strict MATH matching fell
-because recent checkpoints close fewer answers with the few-shot phrase, while `math_verify` accuracy rose. The rest of this card refers to
+because recent checkpoints close fewer answers with the few-shot phrase, while `math_verify` accuracy rose. Extending it further to step
+37,250 (weights to 41, 156B tokens) raises avg8 to 70.86, MMLU to 51.81, MMLU-Pro to 26.62 and MBPP to 46.00 and lowers held-out bits per
+byte to 0.5391; GSM8K, GSM-Plus, MATH and HumanEval are highest at step 36,250 (57.16, 30.69, 35.98 and 42.07 at step 37,250). The rest of this card refers to
 the 26-checkpoint average.
 
 | Benchmark | Odyssey 15B (140B tokens) | Saga 7B (106B tokens) |
