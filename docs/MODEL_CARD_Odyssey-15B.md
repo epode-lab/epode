@@ -105,7 +105,10 @@ MMLU 51.57, MMLU-Pro 25.88, GSM8K 57.85, GSM-Plus 32.17, MATH 36.54 (strict 8.86
 0.5401 (mean of 22 data groups, 500 unseen documents each; 0.5421 for the same average stopped at step 34,750). Strict MATH matching fell
 because recent checkpoints close fewer answers with the few-shot phrase, while `math_verify` accuracy rose. Extending it further to step
 37,250 (weights to 41, 156B tokens) raises avg8 to 70.86, MMLU to 51.81, MMLU-Pro to 26.62 and MBPP to 46.00 and lowers held-out bits per
-byte to 0.5391; GSM8K, GSM-Plus, MATH and HumanEval are highest at step 36,250 (57.16, 30.69, 35.98 and 42.07 at step 37,250). The rest of this card refers to
+byte to 0.5391; GSM8K, GSM-Plus, MATH and HumanEval are highest at step 36,250 (57.16, 30.69, 35.98 and 42.07 at step 37,250). Extending it to step
+38,000 (weights to 47, 159B tokens) gives avg8 70.94, MMLU 52.07, MMLU-Pro 26.88, GSM8K 59.29, GSM-Plus 30.12, MATH 36.58, HumanEval 42.68 and
+MBPP 46.60, with held-out bits per byte 0.5381: the best avg8, MMLU, MMLU-Pro, GSM8K, MATH, MBPP and bits per byte so far, while GSM-Plus and
+HumanEval stay highest at step 36,250. The rest of this card refers to
 the 26-checkpoint average.
 
 | Benchmark | Odyssey 15B (140B tokens) | Saga 7B (106B tokens) |
