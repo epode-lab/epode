@@ -22,7 +22,7 @@ tags:
 
 > **Weights are not public yet.** Access requests go through the "weights access" issue form of this repository. Results of later post-training experiments: [`docs/POSTTRAINING_RESULTS.md`](POSTTRAINING_RESULTS.md).
 
-The post-trained chat version of [epode-ai/Note-0.5B-Base](https://huggingface.co/epode-ai/Note-0.5B-Base): a 0.49B-parameter
+The post-trained chat version of Note 0.5B Base (weights not public yet): a 0.49B-parameter
 sparse mixture-of-experts model with 0.17B parameters active per token. Post-training was supervised fine-tuning,
 preference optimisation against repetition, and on-policy preference optimisation with a verifiable
 instruction-following reward (six sampling rounds, then one run on all their pairs). It answers in English and Chinese, gives short answers that stop cleanly, and was tuned
@@ -135,7 +135,7 @@ Starting from Note-0.5B-Base:
    chosen answer picked near the passing answers' median length so that length is not the signal. 1,000 anti-repetition
    pairs are mixed in each round. Rounds 5–6 also weighted constraint types by their failure rate and, for requests where every sample failed, used a reply from a local Qwen3-30B-A3B-Instruct teacher that passes the checker as the chosen answer. In rounds 1–3 five constraint types were never rewarded, and their IFEval accuracy rose
    too (57.4 → 61–62), so the gains are not limited to the rewarded types; rounds 4–6 used all types. Single rounds
-   plateaued at IFEval 34–35 (27.0 → 30.7 → 33.5 → 32.2 → 35.1 → 34.4 → 34.4); the released weights come from one more
+   plateaued at IFEval 34–35 (27.0 → 30.7 → 33.5 → 32.2 → 35.1 → 34.4 → 34.4); the final weights come from one more
    run, from round 4, on the union of all six rounds' pairs (about 20,000) for 3 epochs, which reached IFEval 47.1
    (2 epochs: 46.6 with MTC 29.6; the third epoch also brought MTC back to 35.4).
 

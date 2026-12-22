@@ -48,7 +48,7 @@ mathematics, trained from scratch on 106B tokens. It is a **base model** (no ins
 | Attention | grouped-query attention, 16 query / 4 key-value heads of 128 dims; sliding window of 1,024 tokens with full attention every fourth layer |
 | Output | logits soft-capped at 30 |
 | Vocabulary / context | 65,536 tokens / 4,096 tokens |
-| Released weights | the weight average "x24q" of the final mid-training stage (technical report §4) |
+| Final weights | the weight average "x24q" of the final mid-training stage (technical report §4) |
 | Developer | Yin Li (Epode), School of Computer Science, University of Birmingham; contact via GitHub issues |
 | Licence | weights, if released: CC BY-NC 4.0 ([`MODEL_LICENSE.md`](../MODEL_LICENSE.md)); some training sources allow non-commercial use only |
 | Weights | not yet public; access requests through the "weights access" issue form |
@@ -65,8 +65,8 @@ or for decisions about people.
 | Main run including decay (1,048,576 tokens per step) | 79.16B |
 | mid39 (1,500 steps) | 1.57B |
 | stable3 continuation (8,000 steps) | 8.39B |
-| mid41 to step 24,000 (16,000 steps); released weights = weight average | 16.78B |
-| **Total in the released lineage** | **105.89B** |
+| mid41 to step 24,000 (16,000 steps); final weights = weight average | 16.78B |
+| **Total in the final lineage** | **105.89B** |
 
 Compute: about 9.7 × 10²⁰ training FLOPs, about 282 B300 GPU-hours (from step counts and measured step time). Data: knowledge-dense English
 web text (FineWeb-Edu, DCLM, Nemotron-CC subsets), reference text, books, code, mathematics and Chinese web and encyclopedic text, with

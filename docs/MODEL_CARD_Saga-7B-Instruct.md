@@ -21,7 +21,7 @@ tags:
 
 > **Weights are not public yet.** Access requests go through the "weights access" issue form of this repository. Results of later post-training experiments: [`docs/POSTTRAINING_RESULTS.md`](POSTTRAINING_RESULTS.md).
 
-The post-trained chat version of Saga 7B (base checkpoint "x24q", not released separately). It is a 6.93B-parameter sparse
+The post-trained chat version of Saga 7B (base checkpoint "x24q", not published separately). It is a 6.93B-parameter sparse
 mixture-of-experts model with 1.39B parameters active per token: 24 layers, d 2048, 44 routed experts with top-4 routing plus
 a shared expert, and the first 2 layers dense.
 
@@ -151,7 +151,7 @@ Starting from the Saga 7B base checkpoint:
      code, against a verified solution).
    - Pairs whose request asked for a reply in a given language were left out. Pairs where the longer answer wins were capped
      at half.
-6. **Weight averaging.** The released weights are 0.7 × the aggregated model + 0.3 × the round-3 model. On the harness
+6. **Weight averaging.** The final weights are 0.7 × the aggregated model + 0.3 × the round-3 model. On the harness
    above, the average kept most of the IFEval gain (66.0 → 69.1) and brought MTC back (76.3 → 79.2). It cost a few maths /
    code problems against the round-3 model: HumanEval −3 problems, MBPP+ −4, chat-mode GSM8K −9.
 

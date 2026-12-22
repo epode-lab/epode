@@ -22,7 +22,7 @@ tags:
 
 > **Weights are not public yet.** Access requests go through the "weights access" issue form of this repository. Results of later post-training experiments: [`docs/POSTTRAINING_RESULTS.md`](POSTTRAINING_RESULTS.md).
 
-The post-trained chat version of [epode-ai/Verse-1B-Base](https://huggingface.co/epode-ai/Verse-1B-Base): a 1.12B-parameter sparse
+The post-trained chat version of Verse 1B Base (weights not public yet): a 1.12B-parameter sparse
 mixture-of-experts model with 0.31B parameters active per token. Post-training was supervised fine-tuning, preference optimisation
 against repetition, and on-policy preference optimisation with a verifiable instruction-following reward. It answers in English and
 Chinese and is tuned to give short, complete answers.
@@ -131,7 +131,7 @@ Starting from Verse-1B-Base:
    6,000 new training-pool requests carrying 1–3 constraints phrased like the IFEval registry; an answer is rewarded when
    the official IFEval checker passes, it stops on its own and it does not repeat. Requests with both passing and failing
    answers give one pair; where all 8 failed, a checker-passing reply from a local Qwen3-30B-A3B-Instruct teacher is the
-   chosen answer. The released weights come from one run (APO-zero, β 0.1, LR 5e-6, 3 epochs) from the previous release on
+   chosen answer. The final weights come from one run (APO-zero, β 0.1, LR 5e-6, 3 epochs) from the previous version on
    these pairs together with: on-policy maths / code pairs (wrong final answer, broken or truncated code vs a verified
    solution) and 2,145 anti-repetition pairs. Pairs whose request asked for a reply in a given language were left out
    (they made the model switch languages in multi-turn chat), and pairs where the longer answer wins were capped at half

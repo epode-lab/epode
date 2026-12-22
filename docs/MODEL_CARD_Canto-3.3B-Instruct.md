@@ -22,10 +22,10 @@ tags:
 
 > **Weights are not public yet.** Access requests go through the "weights access" issue form of this repository. Results of later post-training experiments: [`docs/POSTTRAINING_RESULTS.md`](POSTTRAINING_RESULTS.md).
 
-The post-trained chat version of [epode-ai/Canto-3.3B-Base](https://huggingface.co/epode-ai/Canto-3.3B-Base): a 3.30B-parameter
+The post-trained chat version of Canto 3.3B Base (weights not public yet): a 3.30B-parameter
 sparse mixture-of-experts model with 0.87B parameters active per token. Post-training was supervised fine-tuning, preference
 optimisation against repetition, and a round of on-policy preference optimisation with a verifiable instruction-following
-reward; the released weights are a 70/30 weight average of that last model and the one before it. It answers in English
+reward; the final weights are a 70/30 weight average of that last model and the one before it. It answers in English
 and Chinese.
 
 ## Quick start
@@ -128,7 +128,7 @@ Starting from Canto-3.3B-Base:
    answers give one pair (answers cut at the length limit were not used as rejected); where all failed, a checker-passing
    reply from a local Qwen3-30B-A3B-Instruct teacher is the chosen answer. One APO-zero round (β 0.1, LR 5e-6, 2 epochs)
    on these pairs plus 1,000 anti-repetition pairs.
-6. **Weight averaging.** The released weights are 0.7 × that model + 0.3 × the model from step 4. The average kept the
+6. **Weight averaging.** The final weights are 0.7 × that model + 0.3 × the model from step 4. The average kept the
    instruction-following gain (IFEval 55.1 → 58.4) and the stop rate while giving back part of the maths / code loss.
 
 No benchmark test item was used for training or data selection; training data was checked against a 13-gram index of the
