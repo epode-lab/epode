@@ -19,7 +19,10 @@ Computer Science, University of Birmingham.
 - **Post-trained chat models** — Note, Verse, Canto and Saga 7B Instruct; results of every post-training run in [`docs/POSTTRAINING_RESULTS.md`](docs/POSTTRAINING_RESULTS.md)
 - **In training** — Odyssey 15B: 15.1B total / 1.87B active parameters, planned for 300B tokens, trained on NVIDIA B300 and since step 33,500 on one H200
 - **Architecture** — sigmoid-routed experts with a shared expert, sliding-window + global attention, logit soft-cap
-- **Evaluation** — lm-eval 0.4.13 on full test sets with greedy decoding; training data decontaminated with a 13-gram index
+- **Evaluation** — lm-eval 0.4.13 on full test sets with greedy decoding; training data decontaminated with a 13-gram index; chat,
+  long-context and tokenizer-independent suites for any model in [epode-lab/epode-eval](https://github.com/epode-lab/epode-eval)
+- **Post-training** — [epode-lab/epode-posttraining](https://github.com/epode-lab/epode-posttraining): SFT, DPO, RL with verifiable
+  rewards, long-context training and function calling; Odyssey 15B chat post-training in progress
 - **Inference** — [epode-lab/epode-inference](https://github.com/epode-lab/epode-inference), Odyssey 15B on one GPU: fused Triton decode,
   4-bit Marlin experts, INT8 weights, activations and KV cache, 8.1 GiB of weights. Against vLLM serving Qwen2.5-7B in FP8 on the same
   GPU: 1.2–3.1× faster decoding on an A40, 1.3–3.8× on an RTX 4090, 1.06–1.5× on an H100 up to batch 128 (5 % slower at 256). Also
