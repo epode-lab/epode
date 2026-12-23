@@ -13,7 +13,7 @@ dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
 torch = ["torch>=2.2"]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=8", "ruff>=0.6", "jsonschema>=4"]
 
 [project.urls]
 Homepage = "https://github.com/epode-lab/epode"

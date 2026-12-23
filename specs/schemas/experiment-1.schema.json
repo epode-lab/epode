@@ -1,0 +1,179 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/epode-lab/epode/blob/main/specs/schemas/experiment-1.schema.json",
+ "title": "epode.experiment/1",
+ "description": "Record of one run (specs/experiment-record.md).",
+ "type": "object",
+ "required": [
+  "schema",
+  "id",
+  "kind",
+  "status",
+  "started",
+  "code",
+  "environment"
+ ],
+ "properties": {
+  "schema": {
+   "type": "string",
+   "pattern": "^epode\\.experiment/1(\\.\\d+)?$"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9._-]*$"
+  },
+  "kind": {
+   "enum": [
+    "pretraining",
+    "posttraining",
+    "evaluation",
+    "inference-benchmark",
+    "data"
+   ]
+  },
+  "title": {
+   "type": "string"
+  },
+  "started": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+  },
+  "finished": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+  },
+  "status": {
+   "enum": [
+    "finished",
+    "stopped",
+    "failed"
+   ]
+  },
+  "code": {
+   "type": "object",
+   "required": [
+    "repository",
+    "commit"
+   ],
+   "properties": {
+    "repository": {
+     "type": "string"
+    },
+    "commit": {
+     "type": "string"
+    },
+    "entry": {
+     "type": "string"
+    }
+   }
+  },
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "checkpoint": {
+     "type": "object",
+     "required": [
+      "name"
+     ],
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "step": {
+       "type": "integer"
+      },
+      "tokens": {
+       "type": "integer"
+      }
+     }
+    },
+    "data": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name"
+      ]
+     }
+    },
+    "config": {
+     "type": "string"
+    }
+   }
+  },
+  "environment": {
+   "type": "object",
+   "required": [
+    "gpu"
+   ],
+   "properties": {
+    "gpu": {
+     "type": "string"
+    },
+    "precision": {
+     "type": "string"
+    },
+    "framework": {
+     "type": "string"
+    }
+   },
+   "propertyNames": {
+    "not": {
+     "enum": [
+      "host",
+      "hostname",
+      "ip",
+      "address",
+      "location",
+      "city",
+      "timezone"
+     ]
+    }
+   }
+  },
+  "outputs": {
+   "type": "object",
+   "properties": {
+    "checkpoint": {
+     "type": "object"
+    },
+    "results": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "metric",
+       "value",
+       "class"
+      ],
+      "properties": {
+       "metric": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "n": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "class": {
+        "enum": [
+         "official",
+         "experimental",
+         "estimated"
+        ]
+       },
+       "report": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "notes": {
+   "type": "string"
+  }
+ }
+}

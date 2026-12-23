@@ -1,0 +1,127 @@
+{
+ "schema": "epode.eval.result/1",
+ "harness": {
+  "name": "epode-eval",
+  "version": "0.2.0"
+ },
+ "model": "example-model",
+ "backend": {
+  "kind": "callable"
+ },
+ "created": "2026-01-01T00:00:00Z",
+ "finished": "2026-01-01T00:00:05Z",
+ "args": {
+  "tasks": [
+   "capitals",
+   "sums"
+  ],
+  "limit": 0,
+  "full": false,
+  "strict": true
+ },
+ "status": "incomplete",
+ "result_class": "experimental",
+ "incomplete": [
+  "sums"
+ ],
+ "outcomes": {
+  "correct": 4,
+  "wrong": 1,
+  "refused": 0,
+  "empty": 1,
+  "timeout": 0,
+  "server_error": 1,
+  "scorer_error": 0,
+  "unscored": 0
+ },
+ "tasks": {
+  "capitals": {
+   "status": "complete",
+   "n": 4,
+   "outcomes": {
+    "correct": 2,
+    "wrong": 1,
+    "refused": 0,
+    "empty": 1,
+    "timeout": 0,
+    "server_error": 0,
+    "scorer_error": 0,
+    "unscored": 0
+   },
+   "metrics": {
+    "capitals_n": 4,
+    "capitals_stop": 75.0,
+    "capitals_loop": 0.0,
+    "capitals_len": 2.0,
+    "capitals": 50.0,
+    "capitals_ci95": [
+     0.0,
+     100.0
+    ]
+   },
+   "ci95": [
+    0.0,
+    100.0
+   ],
+   "problems": [],
+   "seconds": 2.5
+  },
+  "sums": {
+   "status": "incomplete",
+   "n": 3,
+   "outcomes": {
+    "correct": 2,
+    "wrong": 0,
+    "refused": 0,
+    "empty": 0,
+    "timeout": 0,
+    "server_error": 1,
+    "scorer_error": 0,
+    "unscored": 0
+   },
+   "metrics": {
+    "sums_n": 3,
+    "sums_stop": 66.67,
+    "sums_loop": 0.0,
+    "sums_len": 0.7,
+    "sums": 66.67,
+    "sums_ci95": [
+     0.0,
+     100.0
+    ]
+   },
+   "ci95": [
+    0.0,
+    100.0
+   ],
+   "problems": [
+    "1 of 3 items: server_error"
+   ],
+   "seconds": 2.5
+  }
+ },
+ "limit": 0,
+ "full": false,
+ "capitals_n": 4,
+ "capitals_stop": 75.0,
+ "capitals_loop": 0.0,
+ "capitals_len": 2.0,
+ "capitals": 50.0,
+ "capitals_ci95": [
+  0.0,
+  100.0
+ ],
+ "capitals_s": 2.5,
+ "capitals_status": "complete",
+ "sums_n": 3,
+ "sums_stop": 66.67,
+ "sums_loop": 0.0,
+ "sums_len": 0.7,
+ "sums": 66.67,
+ "sums_ci95": [
+  0.0,
+  100.0
+ ],
+ "sums_s": 2.5,
+ "sums_status": "incomplete"
+}

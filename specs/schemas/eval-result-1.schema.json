@@ -1,0 +1,270 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/epode-lab/epode/blob/main/specs/schemas/eval-result-1.schema.json",
+ "title": "epode.eval.result/1",
+ "description": "Report of an evaluation run (specs/evaluation-result.md). Flat metric keys at the top level are allowed.",
+ "type": "object",
+ "required": [
+  "schema",
+  "harness",
+  "model",
+  "created",
+  "finished",
+  "args",
+  "status",
+  "result_class",
+  "incomplete",
+  "outcomes",
+  "tasks"
+ ],
+ "properties": {
+  "schema": {
+   "type": "string",
+   "pattern": "^epode\\.eval\\.result/1(\\.\\d+)?$"
+  },
+  "harness": {
+   "type": "object",
+   "required": [
+    "name",
+    "version"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    }
+   }
+  },
+  "model": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "backend": {
+   "type": "object"
+  },
+  "created": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+  },
+  "finished": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+  },
+  "args": {
+   "type": "object",
+   "required": [
+    "tasks",
+    "limit",
+    "full",
+    "strict"
+   ],
+   "properties": {
+    "tasks": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "full": {
+     "type": "boolean"
+    },
+    "strict": {
+     "type": "boolean"
+    }
+   }
+  },
+  "status": {
+   "enum": [
+    "complete",
+    "incomplete",
+    "aborted"
+   ]
+  },
+  "result_class": {
+   "enum": [
+    "official",
+    "experimental"
+   ]
+  },
+  "incomplete": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "outcomes": {
+   "type": "object",
+   "properties": {
+    "correct": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "wrong": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "refused": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "empty": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "timeout": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "server_error": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "scorer_error": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "unscored": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "additionalProperties": {
+    "type": "integer",
+    "minimum": 0
+   }
+  },
+  "tasks": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "status",
+     "n",
+     "outcomes",
+     "metrics",
+     "problems",
+     "seconds"
+    ],
+    "properties": {
+     "status": {
+      "enum": [
+       "complete",
+       "incomplete",
+       "load_error",
+       "run_error",
+       "not_run"
+      ]
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "outcomes": {
+      "type": "object",
+      "properties": {
+       "correct": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "wrong": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "refused": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "empty": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "timeout": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "server_error": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "scorer_error": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "unscored": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "additionalProperties": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "metrics": {
+      "type": "object"
+     },
+     "ci95": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "problems": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "seconds": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "result_class": {
+      "const": "official"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "status": {
+      "const": "complete"
+     },
+     "incomplete": {
+      "maxItems": 0
+     },
+     "args": {
+      "properties": {
+       "limit": {
+        "const": 0
+       },
+       "strict": {
+        "const": true
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

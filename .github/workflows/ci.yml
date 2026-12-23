@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -12,37 +13,16 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Lint, compile check, CPU tests on Python 3.10 and 3.12, and on a release tag the tag-equals-version check: the workflow shared by
+# the Epode repositories (https://github.com/epode-lab/.github/blob/main/.github/workflows/python-ci.yml).
 jobs:
-  lint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - run: python -m pip install "ruff>=0.6"
-      - run: ruff check .
-
-  test:
-    # includes tests/test_lib_hygiene.py: epode_lib may not contain machine paths, unsafe loading, shell calls or import-time work
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.12"]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - name: Install (CPU only)
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install numpy "pytest>=8"
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - name: Tests
-        run: python -m pytest
+  ci:
+    # includes tests/test_lib_hygiene.py (epode_lib may not contain machine paths, unsafe loading, shell calls or import-time work)
+    # and tests/test_specs.py (every example in specs/ follows its schema)
+    uses: epode-lab/.github/.github/workflows/python-ci.yml@main
+    with:
+      compile: false          # the model directories hold run scripts kept as records; tests/test_repo_parses.py checks that they parse
+      install: |
+        python -m pip install numpy "pytest>=8" jsonschema
+        python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      check-imports: numpy, torch, jsonschema

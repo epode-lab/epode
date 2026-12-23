@@ -3,4 +3,5 @@
 numpy>=1.24
 torch>=2.2
 pytest>=8
+jsonschema>=4          # tests/test_specs.py: the examples in specs/ against their schemas
 ruff>=0.6

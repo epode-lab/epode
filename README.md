@@ -24,14 +24,19 @@ Computer Science, University of Birmingham.
 - **Post-training** — [epode-lab/epode-posttraining](https://github.com/epode-lab/epode-posttraining): SFT, DPO, RL with verifiable
   rewards, long-context training and function calling; Odyssey 15B chat post-training in progress
 - **Inference** — [epode-lab/epode-inference](https://github.com/epode-lab/epode-inference), Odyssey 15B on one GPU: fused Triton decode,
-  4-bit Marlin experts, INT8 weights, activations and KV cache, 8.1 GiB of weights. Against vLLM serving Qwen2.5-7B in FP8 on the same
-  GPU: 1.2–3.1× faster decoding on an A40, 1.3–3.8× on an RTX 4090, 1.06–1.5× on an H100 up to batch 128 (5 % slower at 256). Also
-  runs in [llama.cpp](https://github.com/epode-lab/epode-inference/tree/main/llama_cpp) (Q4_K_M: 9.2 GB, +0.4 % perplexity; 3.1× faster
-  than Qwen2.5-7B on an Apple M4)
+  4-bit Marlin experts, INT8 weights, activations and KV cache, 8.1 GiB of weights. Same model, same H100, against a vLLM port of
+  Odyssey: 1.17× faster decoding at batch 1–8 and 1–5 % faster at batch 32–256, while vLLM prefills 1.3× faster. Across models
+  (a 15B MoE against a 7B dense model, so the model and the engine are measured together), against vLLM serving Qwen2.5-7B in FP8 on
+  the same GPU: 1.2–3.1× faster decoding on an A40, 1.3–3.8× on an RTX 4090, 1.06–1.5× on an H100 up to batch 128 (5 % slower at
+  256). Also runs in [llama.cpp](https://github.com/epode-lab/epode-inference/tree/main/llama_cpp) (Q4_K_M: 9.2 GB, +0.4 %
+  perplexity; 3.1× faster than Qwen2.5-7B on an Apple M4)
 - **Technical report** — [Epode Technical Report (PDF)](docs/Epode_Technical_Report.pdf): architecture, training stack, MFU and
   token accounting, data, evaluation and findings
 - **Model and data cards** — [Odyssey 15B](docs/MODEL_CARD_Odyssey-15B.md) (in training), [Saga 7B](docs/MODEL_CARD_Saga-7B.md),
   [Odyssey pretraining data](docs/DATA_CARD_Odyssey.md): intended use, evaluation, bias and safety probes, data sources and licences
+- **Specifications and roadmap** — [`specs/`](specs): the versioned interfaces the Epode repositories share (checkpoint, inference
+  API, evaluation result, experiment record) and the three result classes, Official, Experimental and Estimated;
+  [`docs/ROADMAP.md`](docs/ROADMAP.md): what is planned, with acceptance criteria
 - **Weights** — not public yet; for research access, open an issue in this repository
 
 ## Results
@@ -74,9 +79,13 @@ base-model comparison. Later experiments (Saga 7B English chat, post-training v1
 ![Training loss of every Epode model against tokens trained](assets/family_loss.svg)
 
 Per-token training loss against tokens trained. Steps in a curve are data-mix changes between phases (decay,
-mid-training). Canto 3.3B's pretraining log was not kept: its curve before 108B tokens is estimated from Odyssey's curve,
-scaled to meet Canto's recorded mid-training. The models use different tokenizers (Note / Verse 49k,
-Saga / Odyssey 65k, Canto `cl100k_base`), so the curves compare how each run progressed, not loss values across models.
+mid-training). The models use different tokenizers (Note / Verse 49k, Saga / Odyssey 65k, Canto `cl100k_base`), so the curves
+compare how each run progressed, not loss values across models.
+
+This chart mixes two [result classes](specs/result-classes.md). Every curve is measured from the training logs, with one
+exception: **Canto 3.3B before 108B tokens is Estimated, not measured.** Its pretraining log was not kept; that part of the
+curve is Odyssey's curve scaled to meet Canto's first recorded mid-training point, as the note on the chart says. Canto's
+benchmark scores and its curve from 108B tokens on are measured.
 
 ## Compute efficiency
 
@@ -143,7 +152,8 @@ epode/
 │   ├── pretraining/        data builds, training, evaluation and charts
 │   └── posttraining/       post-training and its evaluation; the second pipeline in v1/
 ├── release/                model cards, Hugging Face export and release checks
-├── docs/                   technical report, model cards, post-training results
+├── docs/                   technical report, model cards, post-training results, roadmap
+├── specs/                  versioned specifications shared by the Epode repositories, with JSON schemas and examples
 ├── results/                charts and the data behind them
 ├── research/               benchmark-gain predictor, long-context self-extend
 ├── tools/                  serving and auditing utilities

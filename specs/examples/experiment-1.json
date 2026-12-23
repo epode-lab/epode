@@ -1,0 +1,49 @@
+{
+ "schema": "epode.experiment/1",
+ "id": "example-posttraining-round",
+ "kind": "posttraining",
+ "title": "An example: one reinforcement-learning round on a chat model",
+ "started": "2026-01-01T09:00:00Z",
+ "finished": "2026-01-01T17:30:00Z",
+ "status": "finished",
+ "code": {
+  "repository": "epode-lab/epode-posttraining",
+  "commit": "0000000",
+  "entry": "path/to/run_script.sh"
+ },
+ "inputs": {
+  "checkpoint": {
+   "name": "example-sft",
+   "step": 1000,
+   "tokens": 4000000000
+  },
+  "data": [
+   {
+    "name": "example_prompts_v1",
+    "rows": 10000,
+    "licence": "see the data card"
+   }
+  ],
+  "config": "path/to/config.json"
+ },
+ "environment": {
+  "gpu": "1 x H100",
+  "precision": "bf16",
+  "framework": "torch 2.8"
+ },
+ "outputs": {
+  "checkpoint": {
+   "name": "example-chat-r1"
+  },
+  "results": [
+   {
+    "metric": "ifeval",
+    "value": 50.0,
+    "n": 541,
+    "class": "official",
+    "report": "results/example_chat_r1/scores.json"
+   }
+  ]
+ },
+ "notes": "What changed against the previous round, and what did not work."
+}
