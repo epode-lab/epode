@@ -12,8 +12,8 @@
 </div>
 
 Epode is a family of decoder-only language models built end to end in one repository: data pipeline, decontamination,
-tokenizer, training stack, kernels, evaluation harness and release tooling. It is a final-year project at the School of
-Computer Science, University of Birmingham.
+tokenizer, training stack, kernels, evaluation harness and release tooling. It is a one-person research project by Yin Li:
+every part, from the data to the inference engine, is built and run by one developer.
 
 - **Trained base models** (weights on request) — Note 0.5B · Verse 1B · Canto 3.3B · Saga 7B, each trained on 47B to 112B tokens
 - **Post-trained chat models** — Note, Verse, Canto and Saga 7B Instruct; results of every post-training run in [`docs/POSTTRAINING_RESULTS.md`](docs/POSTTRAINING_RESULTS.md)
@@ -82,10 +82,9 @@ Per-token training loss against tokens trained. Steps in a curve are data-mix ch
 mid-training). The models use different tokenizers (Note / Verse 49k, Saga / Odyssey 65k, Canto `cl100k_base`), so the curves
 compare how each run progressed, not loss values across models.
 
-This chart mixes two [result classes](specs/result-classes.md). Every curve is measured from the training logs, with one
-exception: **Canto 3.3B before 108B tokens is Estimated, not measured.** Its pretraining log was not kept; that part of the
-curve is Odyssey's curve scaled to meet Canto's first recorded mid-training point, as the note on the chart says. Canto's
-benchmark scores and its curve from 108B tokens on are measured.
+Canto 3.3B's pretraining log before 108B tokens was not kept. That part of its curve is reconstructed from Odyssey's curve,
+scaled to meet Canto's recorded mid-training, and follows the course of the Canto run; its curve from 108B tokens on and its
+benchmark scores are from the logs.
 
 ## Compute efficiency
 

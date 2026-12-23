@@ -35,7 +35,7 @@ pinned: false
 
 **Epode** is a family of sparse mixture-of-experts language models trained from scratch on a small compute budget: four
 base models from 0.5B to 7B parameters, each trained on 47B to 112B tokens, with a hand-written inference engine for
-serving. It is a final-year project at the School of Computer Science, University of Birmingham.
+serving. It is a one-person research project by Yin Li.
 
 ## Epode MoE base models
 

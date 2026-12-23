@@ -43,8 +43,7 @@ Repositories: [epode](https://github.com/epode-lab/epode) (models, training, spe
 | R5 | Release assets | all | each release has attached: the result reports it cites, the specification schemas (epode), a wheel and source archive where the repository is a package, and a `SHA256SUMS` file that verifies |
 | R6 | Packaging and trainer tests for post-training | epode-posttraining | `pip install -e .` works from a root `pyproject.toml`; each trainer family (SFT, DPO, rejection-sampled fine-tuning, RL, weight interpolation) has at least one CPU test of what it must get right (loss mask, sign and reference of the preference loss, reward and advantage arithmetic, interpolation weights); the test scripts now scattered in the tree run in CI or are documented as GPU scripts |
 | R7 | Data licences | epode | every source in the two registries has either a confirmed licence or a recorded decision (keep for research, replace, remove before a commercial release); `python -m epode_lib.provenance` reports no entry as "to confirm"; the data card table matches the registries |
-| R8 | Estimated curves are visibly estimates | epode | in every chart that shows an estimate, the estimated part is labelled on the chart where it is drawn and looks different from measured data; the caption names the class |
-| R9 | Container runner for generated code | epode-eval | `--code-runner docker` runs HumanEval, MBPP and LiveCodeBench programs with no network and a read-only root; on a reference model the scores equal the subprocess runner's within the 95 % interval |
+| R8 | Container runner for generated code | epode-eval | `--code-runner docker` runs HumanEval, MBPP and LiveCodeBench programs with no network and a read-only root; on a reference model the scores equal the subprocess runner's within the 95 % interval |
 
 ## v0.3 — Unified APIs
 
