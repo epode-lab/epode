@@ -31,6 +31,15 @@ Repositories: [epode](https://github.com/epode-lab/epode) (models, training, spe
   what is and is not isolated.
 - One CI workflow shared by all repositories, and a cross-repository test: one tool call through the inference server, the agent
   harness and the evaluation backend, on a tiny model on CPU.
+- `make smoke` (epode `tools/smoke/`): a tiny model trained on CPU, its checkpoint converted and verified, served, evaluated on
+  two tasks and used by one agent task, with the written files checked against the schemas; in the shared CI on every push.
+- Post-training: a root `pyproject.toml`; CPU tests of each trainer family (SFT loss weights and batching, DPO layout and the
+  gradient of its loss, GRPO and rejection-sampled advantages, the compact AdamW against `torch.optim.AdamW`, weight
+  interpolation) and of the self-tests kept next to the code; the checks that need a GPU or weights are listed in the README.
+- Evaluation: `--resume` (only items without an answer are asked again; a resumed report equals an uninterrupted one),
+  `epode-eval report` and `epode-eval compare` (paired interval per task).
+- Inference server: batching of concurrent requests, `GET /metrics` (latency and time-to-first-token percentiles, tokens per
+  second), a test with 32 concurrent requests, streamed and not, with no reply lost or mixed up.
 
 ## v0.2 — Reproducibility
 
@@ -38,10 +47,8 @@ Repositories: [epode](https://github.com/epode-lab/epode) (models, training, spe
 |---|---|---|---|
 | R1 | Re-measure the published chat-suite and frontier numbers with outcome accounting | epode-eval | every chat and frontier number in the READMEs and cards comes from a report with `schema: epode.eval.result/1`, `status: complete`, `result_class: official`; the reports are in `results/`; any number that moved by more than its 95 % interval is noted |
 | R2 | Verify chat rendering and tool calling of the Odyssey chat model through `epode-inference` on a GPU | epode-inference, epode-eval | the server's prompt is token-identical to the training renderer on 1,000 conversations (tool conversations included) with the real tokenizer; BFCL measured through this server is within the 95 % interval of the vLLM measurement |
-| R3 | `make smoke`: the whole stack on a tiny model | epode (driver), all | one command trains a tiny model for a few steps, converts the checkpoint (manifest verified), serves it, runs two evaluation tasks and one agent task, and exits 0 in under 5 minutes on a CPU; it runs in CI |
 | R4 | Experiment records for the headline results | epode, epode-posttraining | every row of the main result tables names a record in `experiments/` that validates against `epode.experiment/1` in CI |
 | R5 | Release assets | all | each release has attached: the result reports it cites, the specification schemas (epode), a wheel and source archive where the repository is a package, and a `SHA256SUMS` file that verifies |
-| R6 | Packaging and trainer tests for post-training | epode-posttraining | `pip install -e .` works from a root `pyproject.toml`; each trainer family (SFT, DPO, rejection-sampled fine-tuning, RL, weight interpolation) has at least one CPU test of what it must get right (loss mask, sign and reference of the preference loss, reward and advantage arithmetic, interpolation weights); the test scripts now scattered in the tree run in CI or are documented as GPU scripts |
 | R7 | Data licences | epode | every source in the two registries has either a confirmed licence or a recorded decision (keep for research, replace, remove before a commercial release); `python -m epode_lib.provenance` reports no entry as "to confirm"; the data card table matches the registries |
 | R8 | Container runner for generated code | epode-eval | `--code-runner docker` runs HumanEval, MBPP and LiveCodeBench programs with no network and a read-only root; on a reference model the scores equal the subprocess runner's within the 95 % interval |
 
@@ -50,9 +57,7 @@ Repositories: [epode](https://github.com/epode-lab/epode) (models, training, spe
 | # | Item | Repository | Acceptance criterion |
 |---|---|---|---|
 | U1 | Every evaluation suite writes `epode.eval.result/1` | epode-eval | long context, RealBench, fresh text, fluid, language, UEval and the frontier runner write reports that validate against the schema; none of them counts a failed request as a wrong answer (a test per suite) |
-| U2 | One command line with resume and reports | epode-eval | `epode-eval run`, `resume` (answers kept, only failed and missing items asked again; the resumed report equals an uninterrupted one on a deterministic backend), `report` (Markdown and HTML from one or more reports) and `compare` (paired interval of two reports) |
 | U3 | Trainers write the checkpoint manifest | epode, epode-posttraining | a checkpoint saved by each trainer passes `python -m epode_infer.checkpoint verify`; the loaders refuse a checkpoint whose hashes do not match |
-| U4 | Concurrent serving with latency metrics | epode-inference | requests are batched (N concurrent requests finish in less than N × the single-request time on the tiny model); time to first token, tokens per second and request latency percentiles are exported; a test runs 32 concurrent requests, streamed and not, with no lost or mixed-up reply |
 | U5 | One chat renderer | epode-posttraining, epode-eval, epode-inference | the training renderer, the Jinja template and the server layout come from one source; CI proves token identity on a public tokenizer for plain, system and tool conversations |
 | U6 | Isolation for agent execution | epode-agent | with `--isolate` the `exec` tools run in a container that sees only the workspace and has no network unless `net` is allowed; a test shows that a command cannot read a file outside the workspace; `fetch_url` refuses local and private addresses unless they are allow-listed |
 | U7 | Agent runs recorded as evaluation results | epode-agent, epode-eval | `epode-agent bench` writes `epode.eval.result/1` with run errors as `server_error`, so agent and chat results share tables and tooling |

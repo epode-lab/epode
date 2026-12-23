@@ -164,6 +164,13 @@ epode/
 
 ## Getting started
 
+```bash
+git clone https://github.com/epode-lab/epode && git clone https://github.com/epode-lab/epode-inference \
+  && git clone https://github.com/epode-lab/epode-eval && git clone https://github.com/epode-lab/epode-agent
+pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install "transformers>=4.56,<5" tokenizers safetensors requests jsonschema
+cd epode && make smoke        # the whole stack on a tiny model on CPU, about a minute
+```
+
 ### Reading the code
 
 | What | Where |
