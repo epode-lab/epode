@@ -167,7 +167,7 @@ epode/
 | Router load-balancing fix | [`odyssey/training/router_bias_entry/`](odyssey/training/router_bias_entry) |
 | Decontamination (13-gram index) | [`odyssey/data/curation/scripts/epode/decontam.py`](odyssey/data/curation/scripts/epode/decontam.py) |
 | Evaluation harness and per-checkpoint evaluation | [`odyssey/evaluation/harness/`](odyssey/evaluation/harness) (`flag_eval.py`, `run_step_eval.sh`, `lm_tasks/`) |
-| Own benchmarks: EpodeCode (400 problems), UEval (8,160 items) | [`odyssey/evaluation/epodecode/`](odyssey/evaluation/epodecode), [`odyssey/evaluation/ueval/`](odyssey/evaluation/ueval) |
+| Own benchmarks: EpodeCode (400 problems), UEval (8,160 items) | [`odyssey/evaluation/epodecode/`](odyssey/evaluation/epodecode), [`epode-eval/ueval`](https://github.com/epode-lab/epode-eval/tree/main/ueval) |
 | Is a difference between two runs real? Paired tests, pass@k, yes/no answer-prior split | [`epode_lib/evalstats/`](epode_lib/evalstats) |
 | Data health: Chinese punctuation, Traditional script, synthetic dialogues, web chrome, … | [`epode_lib/textqual/`](epode_lib/textqual) |
 | Repetition metrics; selecting verified samples for self-training | [`epode_lib/genqual/`](epode_lib/genqual) |
