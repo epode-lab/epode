@@ -125,7 +125,7 @@ is what reports before this version held; readers written for those keep working
 | `harness` | the program that wrote the report |
 | `model`, `backend` | what was evaluated and how it was reached. The address of a server is never recorded |
 | `created`, `finished` | UTC |
-| `args` | the tasks asked for and the options that change the numbers |
+| `args` | the tasks asked for and the options that change the numbers; `resumed: true` when answers of an earlier run were kept (minor version 1.1; a resumed run asks only items without an answer and checks every item again) |
 | `status` | `complete`, `incomplete` (at least one task is not complete), `aborted` (the run was interrupted) |
 | `result_class` | `official` or `experimental` ([result classes](result-classes.md)) |
 | `incomplete` | the tasks whose status is not `complete` |
