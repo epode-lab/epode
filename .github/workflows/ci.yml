@@ -26,3 +26,8 @@ jobs:
         python -m pip install numpy "pytest>=8" jsonschema
         python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       check-imports: numpy, torch, jsonschema
+
+  # One tool call across the inference server, the agent harness and the evaluation backend, and the written files against the
+  # specifications; this repository at this commit, the others at main.
+  integration:
+    uses: epode-lab/.github/.github/workflows/integration.yml@main
