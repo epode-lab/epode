@@ -135,7 +135,7 @@ epode/
 │   ├── tokenizer/          tokenizer construction and comparison
 │   ├── training/           training stack, kernels, run checks and mix switches
 │   ├── evaluation/         evaluation harness and benchmarks (incl. EpodeCode, UEval)
-│   └── experiments/        ablations: architecture search, dense 1B, layer redundancy, expert transplant, …
+│   └── experiments/        ablations: architecture search, layer redundancy, expert transplant, format data, throughput, …
 ├── saga/                   Saga 7B
 │   ├── pretraining/        pretraining phases, evaluation, weight averaging and export
 │   └── posttraining/       chat, English chat (chat_en/), code, pruning and dense-distillation experiments
@@ -164,7 +164,7 @@ epode/
 | Training loop: gradient accumulation, checkpointing | [`odyssey/training/stack/code_owner/train_owner_generic.py`](odyssey/training/stack/code_owner/train_owner_generic.py) |
 | MoE top-k routing, expert grouping and index kernels (Triton) | [`odyssey/training/stack/deepopt/code_owner/deepopt_route.py`](odyssey/training/stack/deepopt/code_owner/deepopt_route.py) |
 | Single-GPU 15B run: launch script, entry, eval export | [`odyssey/training/single_gpu/`](odyssey/training/single_gpu) |
-| Router load-balancing fix | [`odyssey/training/router_bias_entry/`](odyssey/training/router_bias_entry) |
+| Router load-balancing fix | [`odyssey/training/router_bias/`](odyssey/training/router_bias) |
 | Decontamination (13-gram index) | [`odyssey/data/curation/scripts/epode/decontam.py`](odyssey/data/curation/scripts/epode/decontam.py) |
 | Evaluation harness and per-checkpoint evaluation | [`odyssey/evaluation/harness/`](odyssey/evaluation/harness) (`flag_eval.py`, `run_step_eval.sh`, `lm_tasks/`) |
 | Own benchmarks: EpodeCode (400 problems), UEval (8,160 items) | [`odyssey/evaluation/epodecode/`](odyssey/evaluation/epodecode), [`epode-eval/ueval`](https://github.com/epode-lab/epode-eval/tree/main/ueval) |
