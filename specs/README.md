@@ -11,6 +11,7 @@ it is looking at before it trusts a field.
 | [Evaluation result](evaluation-result.md) | `epode.eval.result/1` | `epode-eval` (`python -m epode_eval.run`) | result tables, model cards, release checks | `epode-eval` `tests/test_run.py`; [`schemas/eval-result-1.schema.json`](schemas/eval-result-1.schema.json) |
 | [Experiment record](experiment-record.md) | `epode.experiment/1` | every training, post-training and evaluation run that is reported | result tables, the technical report | [`schemas/experiment-1.schema.json`](schemas/experiment-1.schema.json) |
 | [Result classes](result-classes.md) | policy | every table and chart | readers | review of each README and card |
+| [Threat model](threat-model.md) | policy | `epode-eval`, `epode-agent`, `epode-inference` | users | the default-permission and loading tests named in it |
 | [Development conventions](development.md) | policy | every repository | contributors, CI | the shared CI workflow in [`epode-lab/.github`](https://github.com/epode-lab/.github) |
 
 ## Versions

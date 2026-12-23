@@ -38,6 +38,10 @@ Repositories: [epode](https://github.com/epode-lab/epode) (models, training, spe
   interpolation) and of the self-tests kept next to the code; the checks that need a GPU or weights are listed in the README.
 - Evaluation: `--resume` (only items without an answer are asked again; a resumed report equals an uninterrupted one),
   `epode-eval report` and `epode-eval compare` (paired interval per task).
+- Agent bench runs are written as evaluation reports too (`scores.json`, one task per family, with per-run marks), so
+  `epode-eval report` and `compare` read them.
+- A [threat model](../specs/threat-model.md): what each part executes, with which rights, what is enforced and how to run it
+  safely; each default is checked by a named test.
 - Inference server: batching of concurrent requests, `GET /metrics` (latency and time-to-first-token percentiles, tokens per
   second), a test with 32 concurrent requests, streamed and not, with no reply lost or mixed up.
 
@@ -60,7 +64,6 @@ Repositories: [epode](https://github.com/epode-lab/epode) (models, training, spe
 | U3 | Trainers write the checkpoint manifest | epode, epode-posttraining | a checkpoint saved by each trainer passes `python -m epode_infer.checkpoint verify`; the loaders refuse a checkpoint whose hashes do not match |
 | U5 | One chat renderer | epode-posttraining, epode-eval, epode-inference | the training renderer, the Jinja template and the server layout come from one source; CI proves token identity on a public tokenizer for plain, system and tool conversations |
 | U6 | Isolation for agent execution | epode-agent | with `--isolate` the `exec` tools run in a container that sees only the workspace and has no network unless `net` is allowed; a test shows that a command cannot read a file outside the workspace; `fetch_url` refuses local and private addresses unless they are allow-listed |
-| U7 | Agent runs recorded as evaluation results | epode-agent, epode-eval | `epode-agent bench` writes `epode.eval.result/1` with run errors as `server_error`, so agent and chat results share tables and tooling |
 
 ## v0.4 — Public developer release
 
@@ -70,7 +73,6 @@ Repositories: [epode](https://github.com/epode-lab/epode) (models, training, spe
 | P2 | Installable packages | `epode-eval`, `epode-agent` and `epode-infer` install from a package index or from release wheels with one command each, on Python 3.10–3.12, and their quick starts run as written (tested in CI) |
 | P3 | A quick start that needs no private weights | a small checkpoint or the tiny model of `make smoke` lets a reader run inference, one evaluation task and one agent task from the documentation |
 | P4 | Contribution path | every roadmap item is an issue with a milestone; issues suitable for a first contribution are labelled; a pull request template names the specification a change touches |
-| P5 | Threat model | one document says what the evaluation and agent code may execute, with which rights, and how to run each safely; the defaults in code match it (tests) |
 
 ## v1.0 — Stable research platform
 
