@@ -12,6 +12,7 @@ exception is the list of fields under "Ignored" below, which change nothing abou
 | | |
 |---|---|
 | `GET /health` | `{"status": "ok"}` |
+| `GET /metrics` | counters of the server (requests, errors, batches, latency and time-to-first-token percentiles, tokens per second); its fields are not part of the frozen interface |
 | `GET /v1/models` | `{"object": "list", "data": [{"id": NAME, "object": "model", "owned_by": "epode"}]}` |
 | `POST /v1/completions` | text completion of `prompt` (a string or a list of strings) |
 | `POST /v1/chat/completions` | chat completion of `messages` |
@@ -88,8 +89,9 @@ released models and the server produce the same text; a test compares the last t
 
 ## Serving limits of `epode-inference` (not part of the interface)
 
-Requests are served one at a time; the server listens on 127.0.0.1 unless told otherwise and has no authentication of its
-own. Other servers of the same API (vLLM with the Epode plugin) may differ here.
+One generation runs at a time; concurrent requests that are not streamed and carry no seed are batched, and a seeded request
+always runs alone so that its result does not depend on other requests. The server listens on 127.0.0.1 unless told otherwise
+and has no authentication of its own. Other servers of the same API (vLLM with the Epode plugin) may differ here.
 
 ## Checked by
 

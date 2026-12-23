@@ -29,7 +29,7 @@ A specification says what the interface is; this table says how far each reposit
 | | Implemented and tested on CPU | Not yet |
 |---|---|---|
 | Checkpoint `/1` | safetensors layout, weights-only loading, the manifest and `verify` in `epode-inference` | trainers do not write the manifest yet (it is written at conversion); released checkpoints predate it |
-| Inference API `/1` | every field in the specification, in `epode-inference`; clients in `epode-eval` and `epode-agent`; one tool call across the three repositories | function calling of the Odyssey chat model measured through this server on a GPU (scores so far come from vLLM); concurrent requests |
+| Inference API `/1` | every field in the specification, in `epode-inference`; clients in `epode-eval` and `epode-agent`; one tool call across the three repositories | function calling of the Odyssey chat model measured through this server on a GPU (scores so far come from vLLM); continuous batching (requests join a running batch) |
 | Evaluation result `/1` | `epode-eval` chat suite | the other suites of `epode-eval` (long context, RealBench, fresh text, frontier) still write their own JSON; results published before this version have no `schema` field and are classed by hand |
 | Experiment record `/1` | the schema and an example | existing runs are recorded in each folder's own README and JSON files; new runs adopt the record |
 
