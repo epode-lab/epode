@@ -173,10 +173,11 @@ epode/
 | Repetition metrics; selecting verified samples for self-training | [`epode_lib/genqual/`](epode_lib/genqual) |
 | Checkpoint averaging, warm-up / stable / decay schedule | [`epode_lib/train/`](epode_lib/train) |
 
-Much of the rest of the tree is a record of experiments (ablations, one-off checks, earlier stacks); it is kept so that every
-reported number can be traced, and is being sorted into stable code and archive step by step. Code that is meant to be
-reused moves into [`epode_lib/`](epode_lib), which has no machine-specific paths, is linted and tested in CI, and is
-documented in [`epode_lib/README.md`](epode_lib/README.md).
+The main folders (`odyssey/` and its parts, `saga/`, `small_models/`, `release/`, `results/`, `research/`, `tools/`, `epode_lib/`) each
+have a README with a table of their contents. Outside [`epode_lib/`](epode_lib), the scripts are the ones
+the runs used, kept so that every reported number can be traced; their paths point at the training machines. Code meant to be
+reused lives in [`epode_lib/`](epode_lib), which has no machine-specific paths, is linted and tested in CI, and is documented in
+[`epode_lib/README.md`](epode_lib/README.md).
 
 ### Environment
 
