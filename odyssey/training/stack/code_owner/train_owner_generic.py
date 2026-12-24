@@ -365,6 +365,7 @@ def main():
     elif ck:
         sd = torch.load(ck[-1], map_location='cpu', weights_only=False, mmap=True)
         model.load_state_dict(sd['model']); om.load_state_dict(sd['om']); oa.load_state_dict(sd['oa']); reels.load_state(sd['reels']); step = sd['step']
+        guard_restore = sd.get('guard_state')   # the spike guard's gradient-norm EMA and skip count, as in the sharded path
         if os.environ.get('KF_REELS_RESEED'):   # rejoining from the other worker's checkpoint: keep its positions (skips that
             reels.rng = np.random.default_rng([reels.seed, step])   # much of this shard), but draw domains on this worker's own stream
             print(json.dumps(dict(event='reels_reseeded', seed=reels.seed, step=step)), flush=True)
@@ -672,10 +673,12 @@ def main():
                     emit(dict(event='checkpoint_shards', step=step, path=base_p, world=WORLD, stall_seconds=round(time.time() - tsv, 2)))
             elif not a.no_save and (step % a.save_every == 0 or step == (a.stop_step or a.steps) or attach):
                 if checkpoint_writer is None:
-                    torch.save(dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(), reels=reels.state(), step=step, cfg=vars(c) if hasattr(c, '__dict__') else None), f'{a.out}/step_{step:07d}.pt.tmp')
+                    torch.save(dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(), reels=reels.state(), step=step, cfg=vars(c) if hasattr(c, '__dict__') else None,
+                                    guard_state=dict(ema_g=ema_g, skipped=skipped)), f'{a.out}/step_{step:07d}.pt.tmp')
                     os.replace(f'{a.out}/step_{step:07d}.pt.tmp', f'{a.out}/step_{step:07d}.pt')
                 else:
-                    payload = dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(), reels=reels.state(), step=step, cfg=vars(c) if hasattr(c, '__dict__') else None)
+                    payload = dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(), reels=reels.state(), step=step, cfg=vars(c) if hasattr(c, '__dict__') else None,
+                                   guard_state=dict(ema_g=ema_g, skipped=skipped))
                     staged = checkpoint_writer.submit(payload, f'{a.out}/step_{step:07d}.pt', shadow_active=False)
                     del payload
                     emit(dict(event='checkpoint_staged', step=step, **staged))
@@ -691,11 +694,11 @@ def main():
                 raise RuntimeError('Refusing to overwrite an existing candidate snapshot')
             if checkpoint_writer is None:
                 torch.save(dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(),
-                                reels=reels.state(), step=step, cfg=vars(c)), candidate_path + '.tmp')
+                                reels=reels.state(), step=step, cfg=vars(c), guard_state=dict(ema_g=ema_g, skipped=skipped)), candidate_path + '.tmp')
                 os.replace(candidate_path + '.tmp', candidate_path)
             else:
                 payload = dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(),
-                               reels=reels.state(), step=step, cfg=vars(c))
+                               reels=reels.state(), step=step, cfg=vars(c), guard_state=dict(ema_g=ema_g, skipped=skipped))
                 staged = checkpoint_writer.submit(payload, candidate_path, exclusive=True, verify=True, shadow_active=False)
                 del payload
                 emit(dict(event='checkpoint_staged', step=step, **staged))

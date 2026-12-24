@@ -4,19 +4,37 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "epode-lib"
-version = "0.2.0"
+dynamic = ["version"]
 description = "Shared, unit-tested building blocks of the Epode projects: evaluation statistics, text-quality signals, generation metrics, training utilities"
 readme = "epode_lib/README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{name = "Yin Li"}]
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy>=1.24,<3"]
 
 [project.optional-dependencies]
-torch = ["torch>=2.2"]
-dev = ["pytest>=8", "ruff>=0.6", "jsonschema>=4"]
+torch = ["torch>=2.2,<3"]
+dev = ["pytest>=8,<10", "ruff>=0.6,<1", "jsonschema>=4,<5"]
 
 [project.urls]
 Homepage = "https://github.com/epode-lab/epode"
+Source = "https://github.com/epode-lab/epode"
+Issues = "https://github.com/epode-lab/epode/issues"
+Changelog = "https://github.com/epode-lab/epode/blob/main/CHANGELOG.md"
+Specifications = "https://github.com/epode-lab/epode/tree/main/specs"
+
+[tool.setuptools.dynamic]
+version = {attr = "epode_lib.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["epode_lib*"]

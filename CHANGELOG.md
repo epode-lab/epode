@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- The Odyssey trainer writes the spike guard's state (gradient-norm EMA, consecutive skips) into every checkpoint and candidate
+  snapshot, and both resume paths restore it. Before this, only the per-rank shards carried it, so a single-file resume restarted
+  the guard's average. This is checked by reading the code (`tests/test_checkpoint_state.py`); resume equivalence on a GPU is
+  still open.
+- Specifications: evaluation result 1.2 (`fingerprint`, per-task `request`, reply-count and resume rules); inference API (integer
+  budgets, default under the cap, 503 and 504, the serving limits of epode-inference).
+
+- Tiny Epode (`tiny/`, `make tiny`): the whole pipeline on a model trained from scratch on CPU in a few minutes. It covers generated
+  CC0 data, a tokenizer with the Epode control tokens, pretraining with a checkpoint manifest, SFT and DPO with the
+  epode-posttraining trainers, serving, evaluation with epode-eval, agent tasks with epode-agent, and three experiment records.
+  Every written file is checked against `specs/`. Two runs are identical (`tiny/compare.py`), and the scores are checked against
+  `tiny/expected.json`. The quick start in `tiny/README.md` is run as written in CI. It replaces `tools/smoke/`.
+- Data scripts name the library-books source generically; its Hub path is read from `LIBRARY_BOOKS_HF`.
+
 ## 0.2.0 (2026-12-24)
 
 - `specs/`: versioned specifications shared by the Epode repositories (checkpoint, inference API, evaluation result, experiment

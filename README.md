@@ -57,6 +57,9 @@ multiple-choice context once ([`fast_ll.py`](odyssey/evaluation/harness/fast_ll.
 The Odyssey 15B row is a recency-weighted average of the twenty-six checkpoints from step 21,000 to 33,500 (every 500 steps; steps 31,500, 32,000, 32,500, 33,000 and 33,500 weighted 3, 5, 7, 9 and 11 against 1 for each older checkpoint), extended with the checkpoints of steps 33,750 to 39,750 (every 250 steps) at weights 13, 15, 17, …, 61 —
 a snapshot of a run at 167B of 300B planned tokens, before any learning-rate decay. Its HumanEval cell is from the same average stopped at step 36,250 (152B tokens), which is higher on that task (the average to step 39,750 scores 42.68); the other cells are from the average to step 39,750. Recency weighting itself was chosen on one half of the benchmark items and confirmed on the other half (§8 of the technical report); the steeper weights used here were picked at step 33,500 among four weightings compared on these same benchmarks (avg8: uniform 69.00, weights 2–6 69.31, last four checkpoints only 69.33, weights 3–11 69.63), so the row carries a small selection effect. Bold = best in the column.</sub>
 
+<sub>The experiment record behind each row (roadmap item R4) is listed in [`experiments/`](experiments/README.md); the rows do not
+have one yet.</sub>
+
 ![Epode base models across benchmark tasks](assets/epode_base_benchmarks.svg)
 
 ### Post-trained models
@@ -164,11 +167,15 @@ epode/
 
 ## Getting started
 
+[Tiny Epode](tiny/README.md) runs the whole pipeline on a model trained from scratch on a CPU in a few minutes, with no GPU and no
+private weights: generated data, tokenizer, pretraining, SFT and DPO, serving, evaluation, an agent task and the experiment records.
+It checks the pipeline; it is not a capable model.
+
 ```bash
-git clone https://github.com/epode-lab/epode && git clone https://github.com/epode-lab/epode-inference \
-  && git clone https://github.com/epode-lab/epode-eval && git clone https://github.com/epode-lab/epode-agent
-pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install "transformers>=4.56,<5" tokenizers safetensors requests jsonschema
-cd epode && make smoke        # the whole stack on a tiny model on CPU, about a minute
+for r in epode epode-inference epode-eval epode-agent epode-posttraining; do git clone --depth 1 https://github.com/epode-lab/$r; done
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -e ./epode-inference -e ./epode-eval -e ./epode-agent -r epode/tiny/requirements.txt
+cd epode && make tiny
 ```
 
 ### Reading the code

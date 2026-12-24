@@ -1,0 +1,76 @@
+{
+ "seed": 0,
+ "threads": 2,
+ "corpus": {
+  "n_stories": 1000,
+  "max_term": 29,
+  "held_out_sums": 40,
+  "n_calc": 1000,
+  "n_eval_calls": 20,
+  "n_agent": 5,
+  "n_heldout_docs": 200,
+  "n_copy": 1500,
+  "capital_repeats": 2
+ },
+ "tokenizer": {
+  "vocab_size": 1024
+ },
+ "model": {
+  "d": 96,
+  "n_layer": 4,
+  "n_head": 4,
+  "n_kv": 2,
+  "head_dim": 24,
+  "n_dense": 1,
+  "dense_ff": 256,
+  "n_exp": 8,
+  "moe_top_k": 2,
+  "exp_ff": 64,
+  "shared_ff": 64,
+  "seq": 512,
+  "window": 64,
+  "global_every": 2
+ },
+ "pretrain": {
+  "steps": 600,
+  "batch": 16,
+  "seq": 256,
+  "lr": 0.003,
+  "warmup": 20,
+  "min_lr_ratio": 0.1,
+  "weight_decay": 0.01,
+  "clip": 1.0
+ },
+ "sft": {
+  "groups": "attn,norm,shared,dense,emb,router,experts",
+  "lr": 0.002,
+  "epochs": 4,
+  "micro_tokens": 6144,
+  "step_tokens": 1500,
+  "max_len": 512,
+  "warmup_ratio": 0.05,
+  "min_lr_ratio": 0.1,
+  "beta2": 0.95,
+  "log_every": 10
+ },
+ "dpo": {
+  "groups": "attn,norm,shared,dense,emb,router,experts",
+  "lr": 0.0002,
+  "beta": 0.1,
+  "sft_alpha": 0.1,
+  "epochs": 1,
+  "step_pairs": 16,
+  "micro_tokens": 6144,
+  "max_len": 512,
+  "rej_max": 120,
+  "beta2": 0.95,
+  "log_every": 1
+ },
+ "eval": {
+  "max_new_capitals": 24,
+  "max_new_sums": 24,
+  "max_new_calls": 40,
+  "agent_max_steps": 4,
+  "agent_max_tokens": 48
+ }
+}

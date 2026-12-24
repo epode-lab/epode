@@ -31,8 +31,19 @@ Repositories: [epode](https://github.com/epode-lab/epode) (models, training, spe
   what is and is not isolated.
 - One CI workflow shared by all repositories, and a cross-repository test: one tool call through the inference server, the agent
   harness and the evaluation backend, on a tiny model on CPU.
-- `make smoke` (epode `tools/smoke/`): a tiny model trained on CPU, its checkpoint converted and verified, served, evaluated on
-  two tasks and used by one agent task, with the written files checked against the schemas; in the shared CI on every push.
+- [Tiny Epode](../tiny/README.md) (`make tiny`): the whole pipeline on a model trained from scratch on CPU in a few minutes. It
+  covers generated CC0 data, a tokenizer with the Epode control tokens, pretraining with a checkpoint manifest, SFT and DPO with
+  the epode-posttraining trainers, serving with epode-inference, evaluation with epode-eval, agent tasks with epode-agent, and
+  three experiment records, with every written file checked against the schemas. In the shared integration CI on every push,
+  two runs must be identical, the scores must lie within the tolerances of `tiny/expected.json`, and the quick start is run
+  as written.
+- Packaging: the same `pyproject.toml` shape in every repository, a lower and an upper bound on every dependency, the wheel
+  installed alone and used on Python 3.10–3.12 in CI, and on a tag the release files with `SHA256SUMS` attached by the shared
+  `release.yml` ([conventions](../specs/development.md#packaging-and-releases)).
+- Documentation site sources (`site/build.py`): the specifications, every repository's README, the cards, the roadmap and a
+  results page generated from records and reports. It is built in CI and not deployed.
+- The index of experiment records ([`experiments/README.md`](../experiments/README.md)), written by a script and checked in CI.
+  It shows which rows of the main result tables have a record yet; none do (R4).
 - Post-training: a root `pyproject.toml`; CPU tests of each trainer family (SFT loss weights and batching, DPO layout and the
   gradient of its loss, GRPO and rejection-sampled advantages, the compact AdamW against `torch.optim.AdamW`, weight
   interpolation) and of the self-tests kept next to the code; the checks that need a GPU or weights are listed in the README.
@@ -75,7 +86,7 @@ Repositories: [epode](https://github.com/epode-lab/epode) (models, training, spe
 |---|---|---|
 | [P1](https://github.com/epode-lab/epode/issues/6) | Documentation site (GitHub Pages) | one site built in CI from the specifications, the READMEs and the result reports; every result table on it is generated from reports, not typed |
 | [P2](https://github.com/epode-lab/epode/issues/7) | Installable packages | `epode-eval`, `epode-agent` and `epode-infer` install from a package index or from release wheels with one command each, on Python 3.10–3.12, and their quick starts run as written (tested in CI) |
-| [P3](https://github.com/epode-lab/epode/issues/8) | A quick start that needs no private weights | a small checkpoint or the tiny model of `make smoke` lets a reader run inference, one evaluation task and one agent task from the documentation |
+| [P3](https://github.com/epode-lab/epode/issues/8) | A quick start that needs no private weights | a small checkpoint or the tiny model of `make smoke` (now `make tiny`) lets a reader run inference, one evaluation task and one agent task from the documentation |
 
 ## v1.0 — Stable research platform
 

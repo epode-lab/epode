@@ -5,3 +5,8 @@ __pycache__/
 *.u16
 *.bin
 credentials/
+
+# Tiny Epode runs and the built documentation site
+tiny_run*/
+site/build/
+*.egg-info/

@@ -1,0 +1,26 @@
+{
+ "note": "Reference scores of Tiny Epode (tiny/run.py with tiny/config.json) and the tolerance within which a run must land. Two runs in one environment are identical (tiny/compare.py); across CPU types and library versions the weights can differ in their last bits, which can move a few items. Item counts: capitals 40, sums 40, calls 20, agent 5.",
+ "measured": "macOS arm64, 2 threads, torch 2.16.0, transformers 4.57.6, tokenizers 0.22.2",
+ "metrics": {
+  "heldout_bpb": {
+   "value": 0.1554,
+   "tolerance": 0.03
+  },
+  "tiny_capitals": {
+   "value": 37.5,
+   "tolerance": 20.0
+  },
+  "tiny_sums": {
+   "value": 12.5,
+   "tolerance": 15.0
+  },
+  "tiny_calls": {
+   "value": 100.0,
+   "tolerance": 25.0
+  },
+  "tiny_agent": {
+   "value": 100.0,
+   "tolerance": 40.0
+  }
+ }
+}
