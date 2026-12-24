@@ -126,7 +126,8 @@ is what reports before this version held; readers written for those keep working
 | `model`, `backend` | what was evaluated and how it was reached. The address of a server is never recorded |
 | `created`, `finished` | UTC |
 | `args` | the tasks asked for and the options that change the numbers; `resumed: true` when answers of an earlier run were kept (minor version 1.1; a resumed run asks only items without an answer and checks every item again) |
-| `fingerprint` | what makes two runs the same run (minor version 1.2): `model`, the `backend` settings that change answers (sampling, chat template, revision, weight hashes; not time-outs or retries), `harness` version, `full`. A run is resumed only into a report with the same fingerprint |
+| `fingerprint` | what makes two runs the same run (minor version 1.2): `model`, `identity` (below), the `backend` settings that change answers (sampling, chat template, revision; not time-outs or retries), `harness` version, `full`. A run is resumed only into a report with the same fingerprint |
+| `fingerprint.identity` | the immutable identity of the weights, or null: `weights` (SHA-256 of the weight files, from the model folder's manifest or reported by an epode-inference server on `/v1/models`), `commit` (a 40-character Hub commit), or `checkpoint` / `manifest` hashes given by the user. A model name, a path or a server address is not an identity |
 | `status` | `complete`, `incomplete` (at least one task is not complete), `aborted` (the run was interrupted) |
 | `result_class` | `official` or `experimental` ([result classes](result-classes.md)) |
 | `incomplete` | the tasks whose status is not `complete` |
@@ -164,23 +165,33 @@ outcome added by a later minor version counts it as not correct.
 ## Rules for writers
 
 1. Try every task that was asked for. One task failing does not stop the others.
-2. Always write the report: after every task, at the end, and when interrupted. Write it whole (to a temporary file, then
-   rename), so that a half-written report cannot be read as a result.
+2. Always write the report: at the end and when interrupted, with its samples, as one commit. `samples.jsonl` is written whole
+   and renamed first, then `scores.json`, which records the samples file's SHA-256, record count and `run_id` (`samples`, 1.2).
+   A report and a samples file that do not match are never read as one result (a resume refuses them). While the run goes, the
+   report is in `progress.json`. An interrupted resume keeps the earlier samples of every task it did not finish.
+   Every sample record carries `key` (a hash of what the item asks: messages and tools), `request` (the key with the token
+   budget) and `run_id`.
 3. A request that failed is never an empty answer. A checker that crashed is never a wrong answer.
 4. Items without an answer or without a mark count as not correct in the metrics of their task, so that an incomplete task can
    read low and never high. Its numbers are for diagnosis.
-5. Every item asked for gets exactly one outcome. A backend that returns fewer replies than requests has lost the missing ones
-   (`server_error`). A backend that returns more, or a scorer that returns a different number of marks than items, makes the task
+5. Every item asked for gets exactly one outcome. A backend that returns fewer replies than requests has lost some, and
+   which ones cannot be known: none of that batch is used (all `server_error`). A backend that returns more, or a scorer that returns a different number of marks than items, makes the task
    fail. Counts are never taken from what came back.
-6. Resume only the same run. A different model, backend setting, harness or item set, or an earlier report that cannot show what it
-   was (no report, no fingerprint), is refused. The resumed run covers every task of the earlier one, so none of its samples is
-   dropped.
+6. Resume only the same run, and only when it names its weights. Without an `identity`, a resume is refused (the same name can
+   serve other weights) unless the user forces it, and the forced report is never Official. A different model, backend setting,
+   harness or item set, or an earlier report that cannot show what it was (no report, no fingerprint), is refused. The resumed run covers every task of the earlier one, so none of its samples is
+   dropped. An earlier answer is reused only for the same `request` (matched by hash, never by position). An empty task list
+   is refused.
 7. Exit with status 0 only if `status` is `complete`. In strict mode (the default) any other status exits with 2.
-8. `result_class` is `official` only if the run is strict, has no item limit, its status is `complete`, and every task in it is a
+8. `result_class` is `official` only if the run is strict, has no item limit, its status is `complete`, it names its weights
+   (`fingerprint.identity`; otherwise `result_class_note` says why it is Experimental), and every task in it is a
    benchmark with a named protocol. A task made from the user's own items (epode-eval `--qa`) or from generated items (Tiny Epode) is
    never Official.
 
 ## Rules for readers
+
+- Compare two runs only on items they were asked in exactly the same way: pair records by `request`, not by `i`. Report how many
+  items are shared; refuse a paired test when none is.
 
 - Check `schema` first; refuse a major version you do not know.
 - Publish a number only from a task whose status is `complete`. A table that mixes in a number from an incomplete task has to

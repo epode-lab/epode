@@ -26,3 +26,11 @@ def test_both_resume_paths_restore_the_guard_state():
     assert src.count("guard_restore = r0.get('guard_state')") == 1     # per-rank shards
     assert src.count("guard_restore = sd.get('guard_state')") == 1     # single file
     assert "ema_g, skipped = guard_restore['ema_g'], guard_restore['skipped']" in src
+
+
+def test_resume_never_falls_back_to_checkpoints_without_their_outer_state():
+    """Checkpoints taken where an outer round started are usable only with that round's state. If none qualifies, the trainer stops;
+    it used to fall back to the unfiltered list (`ck = good or ck`) and resume from a checkpoint without the state it needs."""
+    src = open(TRAINER, encoding="utf-8").read()
+    assert "good or ck" not in src
+    assert "if not good:" in src and "ck = good\n" in src

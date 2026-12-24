@@ -181,7 +181,9 @@ def main():
         good = [p for p in ck if not os.path.exists(p + '.outer17') or os.path.exists(o17_state(int(p.rsplit('_', 1)[1].split('.')[0])))]
         if good and good[-1] != ck[-1]:
             print(json.dumps(dict(event='outer17_resume_older', newest=ck[-1], using=good[-1])), flush=True)
-        ck = good or ck
+        if not good:                       # every checkpoint lacks its outer-round state: none can be resumed as saved
+            raise SystemExit(f'no checkpoint in {a.out} has the outer-round state it needs (newest {ck[-1]}); restore the state or start anew')
+        ck = good
     if ck and not a.resume:
         raise SystemExit('Output has checkpoints; pass --resume or choose a new directory')
     if not a.share_gpu and not PAIR and clients():

@@ -5,6 +5,7 @@
                 of facts as chat conversations, so that the chat control tokens are trained before fine-tuning
   sft           chat rows: questions about capitals and sums, and calculator calls in the Hermes tool format followed by the answer
   dpo           preference pairs: the short correct reply against the same reply repeated (the repetition a small model falls into)
+  rl            sum questions from the training sums, for GRPO with a checked answer (the held-out sums stay out)
   eval          items the model is not trained on in that form: a new question wording for every capital, sums held out of all
                 training data, calculator calls on new expressions, and agent tasks
 
@@ -48,7 +49,7 @@ def call(expr):
     return {"name": "calculator", "arguments": {"expression": expr}}
 
 
-def build(seed=0, n_stories=1000, n_copy=1500, capital_repeats=1, max_term=29, held_out_sums=40, n_calc=600, n_eval_calls=20, n_agent=5):
+def build(seed=0, n_stories=1000, n_copy=1500, capital_repeats=1, n_rl=64, max_term=29, held_out_sums=40, n_calc=600, n_eval_calls=20, n_agent=5):
     rng = random.Random(seed)
     pairs = [(a, b) for a in range(max_term + 1) for b in range(max_term + 1)]
     rng.shuffle(pairs)
@@ -111,7 +112,8 @@ def build(seed=0, n_stories=1000, n_copy=1500, capital_repeats=1, max_term=29, h
         calls=[dict(id=f"call{i}", question=f"What is {e}?", expression=e) for i, (e, _) in enumerate(fresh_expr() for _ in range(n_eval_calls))],
         agent=[dict(id=f"agent{i}", question=f"What is {e}?", answer=v) for i, (e, v) in enumerate(fresh_expr() for _ in range(n_agent))],
     )
-    return dict(docs=docs, pretrain_chats=pretrain_chats, sft=sft, dpo=dpo, eval=ev, tools=tools)
+    rl = [dict(question=f"What is {a} plus {b}?", answer=str(a + b)) for a, b in rng.sample(seen_sums, n_rl)]     # GRPO prompts: seen sums only
+    return dict(docs=docs, pretrain_chats=pretrain_chats, sft=sft, dpo=dpo, rl=rl, eval=ev, tools=tools)
 
 
 def write(data, out):
@@ -121,7 +123,7 @@ def write(data, out):
     for name, rows in (("pretrain_text", [{"text": d} for d in data["docs"]]),
                        ("pretrain_chat", [{"messages": m, "tools": t} for m, t in data["pretrain_chats"]]),
                        ("sft", [{"messages": m, "tools": t} for m, t in data["sft"]]),
-                       ("dpo", data["dpo"]), ("eval", [dict(task=k, **it) for k, v in data["eval"].items() for it in v])):
+                       ("dpo", data["dpo"]), ("rl", data["rl"]), ("eval", [dict(task=k, **it) for k, v in data["eval"].items() for it in v])):
         p = os.path.join(out, f"{name}.jsonl")
         with open(p, "w") as f:
             for r in rows: f.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n")

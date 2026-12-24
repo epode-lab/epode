@@ -10,7 +10,8 @@
   "n_agent": 5,
   "n_heldout_docs": 200,
   "n_copy": 1500,
-  "capital_repeats": 2
+  "capital_repeats": 2,
+  "n_rl": 64
  },
  "tokenizer": {
   "vocab_size": 1024
@@ -65,6 +66,19 @@
   "rej_max": 120,
   "beta2": 0.95,
   "log_every": 1
+ },
+ "grpo": {
+  "groups": "attn,norm,shared,dense,emb,router,experts",
+  "rounds": 6,
+  "prompts": 8,
+  "k": 4,
+  "max_new": 16,
+  "temperature": 1.0,
+  "lr": 0.0002,
+  "adv_clip": 3.0,
+  "neg_scale": 1.0,
+  "clip": 1.0,
+  "micro_tokens": 6144
  },
  "eval": {
   "max_new_capitals": 24,

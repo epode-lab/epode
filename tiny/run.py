@@ -10,13 +10,15 @@ million parameters, trained for a few minutes on generated text; it learns its f
   3  pretrain   the Epode model class (dense layer, routed experts with a shared expert, sliding-window and global attention, tied
                 head) from random weights; writes safetensors + epode.checkpoint/1 manifest (epode_infer.checkpoint) and verifies it;
                 bits per byte on held-out generated documents
-  4  posttrain  supervised fine-tuning with the epode-posttraining SFT trainer (pt_sft.train) and preference training with its DPO
-                trainer (pt_dpo.train), both on the plain-PyTorch engine (pt_reference.ReferenceEngine), with rows rendered by its chat
-                renderer (ody_chat.OdyRenderer); writes the chat checkpoint with its manifest
+  4  posttrain  supervised fine-tuning with the epode-posttraining SFT trainer (pt_sft.train), preference training with its DPO
+                trainer (pt_dpo.train) and GRPO with its RL code (pt_rl.advantages, pt_rl.policy_update) on sampled answers to training
+                sums, all on the plain-PyTorch engine (pt_reference.ReferenceEngine), with rows rendered by its chat renderer
+                (ody_chat.OdyRenderer); writes the chat checkpoint with its manifest
   5  serve      the chat checkpoint with the epode-inference server (OpenAI-compatible, Epode chat format, tool calling); the server's
                 prompt must be token-identical to the training renderer's
   6  evaluate   epode-eval through its server backend: capitals asked in a new wording, held-out sums, calculator calls scored by the
-                BFCL rules; writes an epode.eval.result/1 report (scores.json + samples.jsonl)
+                BFCL rules; writes an epode.eval.result/1 report (scores.json + samples.jsonl) that names the served weights by their
+                SHA-256 (read from the server's /v1/models)
   7  agent      epode-agent tasks that need a calculator call, through the same server
   8  records    three epode.experiment/1 records (pretraining, post-training, evaluation); every written file is checked against the
                 JSON schemas in specs/; the scores are compared with tiny/expected.json
@@ -195,6 +197,70 @@ def bits_per_byte(m, R, docs, seq):
 
 
 # ---------------------------------------------------------------- post-training
+def answer_of(text):
+    """The number a reply gives as its result ("3 plus 4 is 7." -> "7"), or None."""
+    import re
+    m = re.findall(r"\bis (-?\d+)\b", text)
+    return m[-1] if m else None
+
+
+def grpo(m, data, cfg, R, work, seed):
+    """GRPO on the training sums with the epode-posttraining RL code: k sampled answers per question (seeded), reward 1 for the right
+    number in a reply that stopped, group-normalised advantages (pt_rl.advantages) and the policy update (pt_rl.policy_update: no step
+    without a finished backward pass and a finite loss and gradient), on the plain-PyTorch engine."""
+    import numpy as np
+    import pt_rl
+    import torch
+    from pt_opt import CompactAdamW
+    from pt_reference import ReferenceEngine
+    g = cfg["grpo"]; rng = random.Random(seed + 7); k = g["k"]; stops = [9, 0, 4]
+    eng = ReferenceEngine(m, train=tuple(g["groups"].split(",")))
+    opt = CompactAdamW(m, lr=g["lr"], betas=(0.9, 0.95), named=eng.named)
+    os.makedirs(os.path.join(work, "grpo"), exist_ok=True)
+    logf = open(os.path.join(work, "grpo", "log.jsonl"), "w")
+
+    def rec(**kw):
+        logf.write(json.dumps(kw) + "\n")
+    hist = []
+    for rd in range(1, g["rounds"] + 1):
+        rows = rng.sample(data["rl"], g["prompts"])
+        P = [R.prompt([{"role": "user", "content": r["question"]}]) for r in rows]
+        outs = []
+        m.eval()
+        with torch.no_grad():
+            for i, p in enumerate(P):
+                torch.manual_seed(seed * 100003 + rd * 1009 + i)
+                x = torch.tensor([p] * k)
+                o = m.generate(input_ids=x, attention_mask=torch.ones_like(x), do_sample=True, temperature=g["temperature"], top_k=0, top_p=1.0,
+                               max_new_tokens=g["max_new"], eos_token_id=stops, pad_token_id=1)[:, len(p):].tolist()
+                for ids in o:
+                    cut = next((j for j, t in enumerate(ids) if t in stops), None)
+                    outs.append((ids[:cut] if cut is not None else ids, cut is not None))
+        texts = [R.reply_text(ids) for ids, _ in outs]
+        rw = [1.0 if st and answer_of(t) == rows[n // k]["answer"] else 0.0 for n, (t, (_, st)) in enumerate(zip(texts, outs))]
+        adv, used = pt_rl.advantages(rw, k, "grpo", g["adv_clip"], g["neg_scale"], 0, texts)
+        seqs = []
+        for n, a in enumerate(adv):
+            if a == 0.0:
+                continue
+            ids = list(outs[n][0]) + ([9] if outs[n][1] else [])
+            if len(ids) < 2:
+                continue
+            seqs.append((np.asarray(P[n // k] + ids, dtype=np.int64), len(P[n // k]), a / len(ids)))
+        stat = dict(event="round", round=rd, ok_rate=round(sum(rw) / len(rw), 4), signal=used, train_rows=len(seqs))
+        if seqs and used:
+            m.train()
+            loss, gn, _ = pt_rl.policy_update(dict(micro_tokens=g["micro_tokens"], clip=g["clip"], seed=seed, anchor=None), eng, opt, seqs, used,
+                                              g["lr"], rd, rec, "cpu")
+            stat.update(loss=round(loss, 5), gnorm=round(gn, 4))
+        rec(**stat); hist.append(stat)
+    logf.close(); eng.zero_grads(); m.eval()
+    for p in m.parameters():
+        p.requires_grad_(False)
+    return dict(rounds=g["rounds"], prompts=g["prompts"], k=k, updates=sum("loss" in h for h in hist), ok_rate_first=hist[0]["ok_rate"],
+                ok_rate_last=hist[-1]["ok_rate"])
+
+
 def posttrain(m, data, cfg, R, work, seed):
     import pt_dpo
     import pt_sft
@@ -214,6 +280,7 @@ def posttrain(m, data, cfg, R, work, seed):
     eng, sft = pt_sft.train(sft_cfg, m, eng=eng, log=lambda *a: None)
     dpo_cfg = dict(cfg["dpo"], pairs=pairs, out=os.path.join(work, "dpo"), seed=seed)
     eng, dpo = pt_dpo.train(dpo_cfg, m, ReferenceEngine(m, train=tuple(dpo_cfg["groups"].split(","))), R)
+    rl = grpo(m, data, cfg, R, work, seed) if cfg.get("grpo") else None
     m.eval()
     for p in m.parameters():
         p.requires_grad_(False)
@@ -221,7 +288,8 @@ def posttrain(m, data, cfg, R, work, seed):
     sft_losses = [r["loss"] for r in sft_log if r["event"] == "step"]
     return dict(sft=dict(rows=len(data["sft"]), steps=sft["steps"], supervised_tokens=sft["supervised_tokens"], first_loss=sft_losses[0],
                          final_loss=sft_losses[-1]),
-                dpo=dict(pairs=len(data["dpo"]), steps=dpo["steps"], improved=round(dpo["improved"], 4), final_loss=round(dpo["final_ema"], 5)))
+                dpo=dict(pairs=len(data["dpo"]), steps=dpo["steps"], improved=round(dpo["improved"], 4), final_loss=round(dpo["final_ema"], 5)),
+                **({"grpo": rl} if rl else {}))
 
 
 # ---------------------------------------------------------------- evaluation and agent
@@ -360,13 +428,17 @@ def main(argv=None):
     log(f"  ok: {n_params:,} parameters, {pre['steps']} steps on {pre['tokens']:,} tokens (corpus {n_tok:,}), loss {pre['first_loss']} -> "
         f"{pre['final_loss']}, held-out {bpb:.3f} bits per byte ({time.time() - t0:.1f} s)")
 
-    t0 = time.time(); log("4 post-train: SFT and DPO with the epode-posttraining trainers")
+    t0 = time.time(); log("4 post-train: SFT, DPO and GRPO with the epode-posttraining trainers")
     post = posttrain(m, data, cfg, R, work, seed)
     chat_dir = os.path.join(work, "checkpoints", "tiny-epode-chat")
-    chat_man = save_checkpoint(m, chat_dir, mcfg, pre["steps"] + post["sft"]["steps"] + post["dpo"]["steps"], tok_path)
+    chat_man = save_checkpoint(m, chat_dir, mcfg, pre["steps"] + post["sft"]["steps"] + post["dpo"]["steps"] + (post.get("grpo") or {}).get("updates", 0),
+                               tok_path)
     post_end = now()
+    gr = post.get("grpo")
     log(f"  ok: SFT {post['sft']['steps']} steps, loss {post['sft']['first_loss']} -> {post['sft']['final_loss']}; DPO {post['dpo']['steps']} "
-        f"steps, {100 * post['dpo']['improved']:.0f}% of pairs preferred ({time.time() - t0:.1f} s)")
+        f"steps, {100 * post['dpo']['improved']:.0f}% of pairs preferred"
+        + (f"; GRPO {gr['rounds']} rounds ({gr['updates']} updates), right answers {100 * gr['ok_rate_first']:.0f}% -> {100 * gr['ok_rate_last']:.0f}%" if gr else "")
+        + f" ({time.time() - t0:.1f} s)")
 
     t0 = time.time(); log("5 serve the chat checkpoint (Epode chat format, tool calling)")
     from epode_infer.server import EPODE_CHAT, EPODE_STOP_IDS, render_chat, serve
@@ -377,7 +449,8 @@ def main(argv=None):
     # The server's generation prompt (like compat/chat_template.jinja) ends with the newline that the trained model writes first;
     # the training renderer leaves it to the model. "\n" is a token of its own, so everything else must match token for token.
     assert server_ids == R.prompt_tools(probe, data["tools"]) + R.enc("\n"), "the server's prompt differs from the training renderer's"
-    httpd = serve(served, htok, port=0, model_name="tiny-epode", chat_template=EPODE_CHAT, stop_token_ids=EPODE_STOP_IDS, max_batch=1)
+    httpd = serve(served, htok, port=0, model_name="tiny-epode", chat_template=EPODE_CHAT, stop_token_ids=EPODE_STOP_IDS, max_batch=1,
+                  checkpoint={"schema": chat_man["schema"], "sha256": [w["sha256"] for w in chat_man["weights"]]})   # verified when saved
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{httpd.server_address[1]}/v1"
     log(f"  ok: server on a local port; its prompt matches the training renderer token for token ({time.time() - t0:.1f} s)")
@@ -386,8 +459,10 @@ def main(argv=None):
         from epode_eval import run as eval_run
         from epode_eval.backends import OpenAIBackend
         eval_dir = os.path.join(work, "eval")
-        rep = eval_run.evaluate(OpenAIBackend(url, "tiny-epode", retries=0, concurrency=1), list(tasks(data["eval"], data["tools"], cfg)), eval_dir,
-                                registry=tasks(data["eval"], data["tools"], cfg), backend_info=dict(kind="openai", server="epode-inference"))
+        be = OpenAIBackend(url, "tiny-epode", retries=0, concurrency=1)
+        rep = eval_run.evaluate(be, list(tasks(data["eval"], data["tools"], cfg)), eval_dir, registry=tasks(data["eval"], data["tools"], cfg),
+                                backend_info=dict(kind="openai", server="epode-inference", weights=be.served_weights()))
+        assert rep["fingerprint"]["identity"] == {"weights": [w["sha256"] for w in chat_man["weights"]]}, "the report does not name the served weights"
         assert rep["status"] == "complete", json.dumps(rep["tasks"], indent=1)
         scores = {k: rep["tasks"][k]["metrics"][m] for k, m in HEADLINE.items()}
         log(f"  ok: {rep['schema']} report, status {rep['status']}, {json.dumps(scores)} ({time.time() - t0:.1f} s)")
@@ -415,9 +490,9 @@ def main(argv=None):
                                                 config="tiny/config.json"),
                                     outputs=dict(checkpoint=ck("tiny-epode-base", base_man, base_dir), training=pre,
                                                  results=[dict(metric="heldout_bpb", value=results["heldout_bpb"], n=len(held), class_="experimental")])),
-        "tiny-epode-posttrain": dict(kind="posttraining", title="Tiny Epode: SFT and DPO with the epode-posttraining trainers", started=pre_end,
+        "tiny-epode-posttrain": dict(kind="posttraining", title="Tiny Epode: SFT, DPO and GRPO with the epode-posttraining trainers", started=pre_end,
                                      finished=post_end, inputs=dict(checkpoint=dict(name="tiny-epode-base", step=pre["steps"], tokens=pre["tokens"]),
-                                                                    data=[d for d in data_desc if d["name"] in ("tiny_sft", "tiny_dpo")], config="tiny/config.json"),
+                                                                    data=[d for d in data_desc if d["name"] in ("tiny_sft", "tiny_dpo", "tiny_rl")], config="tiny/config.json"),
                                      outputs=dict(checkpoint=ck("tiny-epode-chat", chat_man, chat_dir), training=post)),
         "tiny-epode-eval": dict(kind="evaluation", title="Tiny Epode: evaluation and agent tasks through the inference server", started=post_end,
                                 finished=now(), inputs=dict(checkpoint=dict(name="tiny-epode-chat", step=(chat_man.get("source") or {}).get("step")),

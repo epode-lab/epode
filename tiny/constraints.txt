@@ -1,0 +1,15 @@
+# The exact versions Tiny Epode is checked with: the integration CI and the quick start install with `-c tiny/constraints.txt`, so a
+# run can be repeated with the same libraries (tiny/expected.json was measured with them on Python 3.12). torch is the CPU build (its
+# own index). Python 3.10 has no wheels of the newest torch and numpy, so it gets older ones; its scores may differ in the last items.
+torch==2.16.0; python_version >= "3.11"
+torch==2.14.1; python_version < "3.11"
+transformers==4.57.6
+tokenizers==0.22.2
+safetensors==0.8.0
+huggingface-hub==0.36.2
+numpy==2.5.5; python_version >= "3.11"
+numpy==2.2.6; python_version < "3.11"
+jsonschema==4.26.0
+requests==2.34.2
+mkdocs==1.6.1
+pytest==9.2.0

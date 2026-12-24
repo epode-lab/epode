@@ -173,8 +173,8 @@ It checks the pipeline; it is not a capable model.
 
 ```bash
 for r in epode epode-inference epode-eval epode-agent epode-posttraining; do git clone --depth 1 https://github.com/epode-lab/$r; done
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -e ./epode-inference -e ./epode-eval -e ./epode-agent -r epode/tiny/requirements.txt
+pip install torch -c epode/tiny/constraints.txt --index-url https://download.pytorch.org/whl/cpu
+pip install -e ./epode-inference -e ./epode-eval -e ./epode-agent -r epode/tiny/requirements.txt -c epode/tiny/constraints.txt
 cd epode && make tiny
 ```
 

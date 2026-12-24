@@ -17,14 +17,15 @@ twice, and the two runs must be identical.
 
 ## Quick start
 
-Python 3.10 to 3.12. Clone the five repositories next to each other and install the CPU build of PyTorch and the packages:
+Python 3.10 to 3.12. Clone the five repositories next to each other and install the CPU build of PyTorch and the packages. The
+versions are fixed by [`constraints.txt`](constraints.txt), the set CI checks with:
 
 <!-- quickstart:install -->
 ```bash
 for r in epode epode-inference epode-eval epode-agent epode-posttraining; do git clone --depth 1 https://github.com/epode-lab/$r; done
 python -m venv .venv && . .venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -e ./epode-inference -e ./epode-eval -e ./epode-agent -r epode/tiny/requirements.txt
+pip install torch -c epode/tiny/constraints.txt --index-url https://download.pytorch.org/whl/cpu
+pip install -e ./epode-inference -e ./epode-eval -e ./epode-agent -r epode/tiny/requirements.txt -c epode/tiny/constraints.txt
 ```
 
 Then run the pipeline (about four minutes on a recent laptop, seven on a CI runner):
@@ -78,9 +79,9 @@ Stop the server with `kill %1` when you are done.
 | 1 data | epode | [`corpus.py`](corpus.py) generates the corpus from a seed: capital cities, sums and products written out, templated stories, chat and calculator conversations, preference pairs, and evaluation items held out of training. Licence CC0-1.0 | `data/*.jsonl` |
 | 2 tokenizer | epode | byte-level BPE (1,024 tokens) trained on that corpus, with the Epode control tokens at the Epode ids, so the Epode chat layout applies unchanged | `tokenizer.json` |
 | 3 pretrain | epode, epode-inference | the Epode model class (a dense layer, then layers of routed experts with a shared expert, sliding-window and global attention, tied embedding) from random weights. The chat control tokens are trained here too. The checkpoint is written as safetensors with its [manifest](../specs/checkpoint.md) and verified. Held-out bits per byte | `checkpoints/tiny-epode-base/` |
-| 4 post-train | epode-posttraining | SFT with its SFT trainer (`pt_sft.train`), then DPO with its DPO trainer (`pt_dpo.train`). Rows are rendered by its chat renderer (`ody_chat.OdyRenderer`); the step is plain PyTorch (`pt_reference.ReferenceEngine`) instead of the GPU engine | `sft/`, `dpo/`, `checkpoints/tiny-epode-chat/` |
+| 4 post-train | epode-posttraining | SFT with its SFT trainer (`pt_sft.train`), then DPO with its DPO trainer (`pt_dpo.train`), then GRPO with its RL code: four sampled answers per training sum, reward 1 for the right number, group-normalised advantages (`pt_rl.advantages`) and the policy update (`pt_rl.policy_update`). Rows are rendered by its chat renderer (`ody_chat.OdyRenderer`); the step is plain PyTorch (`pt_reference.ReferenceEngine`) instead of the GPU engine | `sft/`, `dpo/`, `grpo/`, `checkpoints/tiny-epode-chat/` |
 | 5 serve | epode-inference | the chat checkpoint behind the OpenAI-compatible server (Epode chat format, tool calling). The server's prompt must equal the training renderer's, token for token | (in memory) |
-| 6 evaluate | epode-eval | capitals asked in a wording not used in training, sums held out of all training data, and calculator calls on new expressions scored by the BFCL rules. Per-item outcomes, an [`epode.eval.result/1`](../specs/evaluation-result.md) report | `eval/scores.json`, `eval/samples.jsonl` |
+| 6 evaluate | epode-eval | capitals asked in a wording not used in training, sums held out of all training data, and calculator calls on new expressions scored by the BFCL rules. Per-item outcomes, an [`epode.eval.result/1`](../specs/evaluation-result.md) report that names the served weights by the SHA-256 the server lists on `/v1/models` | `eval/scores.json`, `eval/samples.jsonl` |
 | 7 agent | epode-agent | five tasks that need a calculator call, through the same server | `eval/agent.json` |
 | 8 records | epode | three [experiment records](../specs/experiment-record.md) (pretraining, post-training, evaluation). Every report, manifest and record is checked against the JSON schemas in [`specs/schemas/`](../specs/schemas). The scores are compared with [`expected.json`](expected.json) | `experiments/*.json`, `summary.json` |
 

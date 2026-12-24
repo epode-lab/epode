@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The Odyssey trainer stops when no checkpoint has the outer-round state it needs, instead of falling back to the unfiltered list
+  (`ck = good or ck`).
+- Specifications: evaluation result 1.2 commits the report and its samples as one unit (`samples` with SHA-256 and `run_id`),
+  carries per-record `key` and `request` hashes, and pairs comparisons by `request`.
+
+- Tiny Epode: a GRPO stage after DPO. It uses the epode-posttraining RL code (`pt_rl.advantages`, `pt_rl.policy_update`) on four
+  seeded samples per training sum. The evaluation report names the served weights by the SHA-256 the server lists. The library
+  versions are fixed by `tiny/constraints.txt`, which CI and the quick start use.
+
 - The Odyssey trainer writes the spike guard's state (gradient-norm EMA, consecutive skips) into every checkpoint and candidate
   snapshot, and both resume paths restore it. Before this, only the per-rank shards carried it, so a single-file resume restarted
   the guard's average. This is checked by reading the code (`tests/test_checkpoint_state.py`); resume equivalence on a GPU is

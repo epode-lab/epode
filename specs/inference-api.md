@@ -76,6 +76,9 @@ released models and the server produce the same text; a test compares the last t
 - `choices[i].finish_reason` is `"stop"` (end token, stop token or stop string), `"length"` (the token limit) or
   `"tool_calls"`.
 - `usage` has `prompt_tokens`, `completion_tokens` and `total_tokens`.
+- `GET /v1/models` lists the served model. epode-inference adds `checkpoint: {"schema", "sha256": [...]}` when the weights were
+  loaded from a folder whose `epode_checkpoint.json` they were checked against, so that a client can name the weights that
+  answered. Nothing is listed when they were not checked.
 - Errors are `{"error": {"message", "type"}}` with status 400 (`invalid_request_error`: the message names the field), 404,
   500 (`server_error`: the message is the exception type; no traceback leaves the server), 503 (the server admits no more
   requests at the moment; `Retry-After` says when to try again) or 504 (the request waited longer than the server's request
