@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-25)
 
 - The Odyssey trainer stops when no checkpoint has the outer-round state it needs, instead of falling back to the unfiltered list
   (`ck = good or ck`).
