@@ -2,7 +2,7 @@
 """probe_candidates.py OUT.json - topic / genre / educational-score profile of candidate sources for the everyday / news / narrative
 top-up (). Reads a few parquet row groups straight from the Hub (HfFileSystem, nothing stored on disk),
 samples N documents per source and labels them with the same classifiers as the mix audit (FineWeb-Edu, WebOrganizer topic / format)."""
-import json, random, sys
+import json, os, random, sys
 import pyarrow.parquet as pq, torch
 from huggingface_hub import HfFileSystem
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -11,7 +11,8 @@ N = 1200
 SRC = {"nemocc_v21_hq": "datasets/nvidia/Nemotron-CC-v2.1/High-Quality/part_000007.parquet",
        "fineweb_10bt": "datasets/HuggingFaceFW/fineweb/sample/10BT/005_00000.parquet",
        "cc_news": "datasets/vblagoje/cc_news/plain_text/train-00002-of-00005.parquet",
-       "gutenberg_en": None, "inst_books": "datasets/LIBRARY_BOOKS/data/train-00117-of-09831.parquet"}
+       "gutenberg_en": None, "inst_books": os.environ.get("LIBRARY_BOOKS_FILE")}   # one parquet file of the library-books collection
+SRC = {k: v for k, v in SRC.items() if v is not None or k == "gutenberg_en"}
 fs = HfFileSystem(); rng = random.Random(7)
 SRC["gutenberg_en"] = sorted(p for p in fs.glob("datasets/manu/project_gutenberg/data/en-*.parquet"))[3]
 EVERY = {"Entertainment", "Sports & Fitness", "Food & Dining", "Travel", "Home & Hobbies", "Social Life", "Fashion & Beauty",

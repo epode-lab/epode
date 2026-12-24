@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""probe_ib.py OUT.json - library books (LIBRARY_BOOKS, ~983k public-domain library books; gated; terms accepted for the
-terms 2026-12-14; licence: noncommercial only, no redistribution). Phase 1: metadata of 200 random files (small columns only) ->
+"""probe_ib.py OUT.json - the library-books collection (~983k public-domain library books on the Hub, gated; dataset path in LIBRARY_BOOKS_HF, e.g.
+"datasets/<owner>/<name>"; licence: noncommercial only, no redistribution). Phase 1: metadata of 200 random files (small columns only) ->
 English / OCR / topic / duplicate / token statistics. Phase 2: text of English books with OCR >= 90 from 30 files, a random 4,000-char
 window per book, FineWeb-Edu + WebOrganizer topic / format labels, plus examples to read by hand."""
-import collections, json, random, re, sys
+import collections, json, os, random, re, sys
 import pyarrow.parquet as pq, torch
 from huggingface_hub import HfFileSystem
 from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
 
-fs = HfFileSystem(); rng = random.Random(14); R = "datasets/LIBRARY_BOOKS/data"
+fs = HfFileSystem(); rng = random.Random(14); R = os.environ["LIBRARY_BOOKS_HF"] + "/data"
 files = [f"{R}/train-{i:05d}-of-09831.parquet" for i in rng.sample(range(9831), 200)]
 META = ["barcode_src", "title_src", "author_src", "date1_src", "language_gen", "ocr_score_gen", "topic_or_subject_gen", "genre_or_form_src",
         "token_count_o200k_base_gen", "likely_duplicates_barcodes_gen", "page_count_src"]

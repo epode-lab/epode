@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""clean_ibooks.py OUT.jsonl.zst SEED NFILES - library books (LIBRARY_BOOKS; licence: noncommercial only,
-no redistribution - never push this data or chunks built from it anywhere public). Owner 2026-12-14: narrative / everyday top-up.
+"""clean_ibooks.py OUT.jsonl.zst SEED NFILES - the library-books collection (dataset path in LIBRARY_BOOKS_HF; licence: noncommercial only,
+no redistribution - never push this data or chunks built from it anywhere public). Narrative / everyday top-up.
 Selection (metadata): English (language_gen eng), ocr_score_gen >= 90, no likely-duplicate flag, first date 1830-1929 (older scans
 carry long-s OCR such as 'fhall'), topic not LAW / BIBLIOGRAPHY (court records, tax forms, catalogues), PHILOSOPHY. PSYCHOLOGY. RELIGION
 kept at 50 % (sampled). Cleaning (per book, text_by_page_gen): drop pages with > 15 % digits (indexes, tables, catalogues) and pages
@@ -12,7 +12,7 @@ import pyarrow.parquet as pq, zstandard
 from huggingface_hub import HfFileSystem
 
 out, seed, nf = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-fs = HfFileSystem(); rng = random.Random(seed); R = "datasets/LIBRARY_BOOKS/data"
+fs = HfFileSystem(); rng = random.Random(seed); R = os.environ["LIBRARY_BOOKS_HF"] + "/data"
 IDX = os.environ.get("IB_IDX")   # full build (): a file of parquet indices instead of a seeded sample
 files = [f"{R}/train-{i:05d}-of-09831.parquet" for i in ([int(x) for x in open(IDX).read().split()] if IDX else rng.sample(range(9831), nf))]
 COLS = ["barcode_src", "title_src", "author_src", "date1_src", "language_gen", "ocr_score_gen", "topic_or_subject_gen",

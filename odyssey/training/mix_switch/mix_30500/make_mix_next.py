@@ -6,7 +6,7 @@ From the 30500 mix (sha16 8020603a88494c41):
   documents converted with OpenCC t2s, 2023 wiki_zh articles that FineWiki zh supersedes dropped; 3.63B tokens) at the original 0.75 %.
 - CC-News (cc_news, 2016-2019 English news; 0.27B tokens; proxy CCN5: best HellaSwag / nemohq / FineWiki BPB of 17 arms): 3 passes over
   the rest of stage 1 (~700B tokens) -> 0.12 %.
-- library books (1830-1929 English library books, cleaned; licence noncommercial, no redistribution; proxy IBK5: long-book BPB
+- Library books (1830-1929 English library books, cleaned; licence noncommercial, no redistribution; proxy IBK5: long-book BPB
   1.500 -> 1.456): every ibooks_c* chunk in REELS_ROOT with QA_PASS, by tokens, min(2.0 %, 3 passes over ~700B tokens).
   Kept at 2 % with Gutenberg (ref_long 1.2 %) so pre-1930 prose stays a small share (no output-style drift).
 - Public task training sets a little up (the 30500 cap of ~3 passes over the rest of
