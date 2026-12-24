@@ -27,7 +27,7 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ./epode-inference -e ./epode-eval -e ./epode-agent -r epode/tiny/requirements.txt
 ```
 
-Then run the pipeline (about four to five minutes on two cores):
+Then run the pipeline (about four minutes on a recent laptop, seven on a CI runner):
 
 <!-- quickstart:run -->
 ```bash
@@ -103,6 +103,6 @@ On another CPU type or with other library versions the weights can differ in the
 
 Each run writes its scores to `summary.json`. The reference values and tolerances are in [`expected.json`](expected.json), with
 the environment they were measured in. The scores are [Experimental](../specs/result-classes.md): the items are generated, the
-model is not meant to be used, and there is nothing to compare it with. On the reference run, it answers 37.5 % of the capital
+model is not meant to be used, and there is nothing to compare it with. On the reference run in CI, it answers 40 % of the capital
 questions asked in new words. It writes a correct calculator call for all 20 new expressions and answers all 5 agent tasks
-correctly. On held-out sums it scores 12.5 %: a model this small does not learn addition in a few minutes.
+correctly. On held-out sums it scores 17.5 %: a model this small does not learn addition in a few minutes.
