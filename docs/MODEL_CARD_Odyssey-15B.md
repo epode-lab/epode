@@ -112,7 +112,7 @@ HumanEval stay highest at step 36,250. Extending it to step 38,500 (weights to 5
 GSM8K 59.21, GSM-Plus 30.29, HumanEval 41.46 and MBPP 46.00, with held-out bits per byte 0.5375: new bests for avg8, MMLU, MMLU-Pro,
 GSM-Plus and bits per byte. Extending it to step 38,750 (weights to 53, 163B tokens) gives avg8 71.12, MMLU 52.16, MMLU-Pro 27.15,
 GSM8K 59.59, MATH 36.76, HumanEval 41.46 and MBPP 46.60, with held-out bits per byte 0.5373: new bests for avg8, MMLU, MMLU-Pro,
-GSM8K and bits per byte. Extending it to step 39,750 (weights to 61, 167B tokens) gives avg8 71.23, MMLU 52.33, MMLU-Pro 27.28, GSM8K 59.89, HumanEval 42.68 and MBPP 47.00: new bests for avg8, MMLU, MMLU-Pro, GSM8K and MBPP. The rest of this card refers to
+GSM8K and bits per byte. Extending it to step 39,750 (weights to 61, 167B tokens) gives avg8 71.23, MMLU 52.33, MMLU-Pro 27.28, GSM8K 59.89, HumanEval 42.68 and MBPP 47.00: new bests for avg8, MMLU, MMLU-Pro, GSM8K and MBPP. Extending it to step 41,250 (weights to 73, 173B tokens) gives avg8 71.37, MMLU 52.81, MMLU-Pro 27.69, GSM8K 60.27, HumanEval 43.29 and MBPP 48.00, all six above the average to step 39,750. The rest of this card refers to
 the 26-checkpoint average.
 
 | Benchmark | Odyssey 15B (140B tokens) | Saga 7B (106B tokens) |

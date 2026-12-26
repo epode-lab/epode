@@ -1,6 +1,6 @@
 # Odyssey 15B
 
-Sparse mixture-of-experts model, 15.1B total and 1.87B active parameters, trained from scratch (in training: 167B of 300B planned
+Sparse mixture-of-experts model, 15.1B total and 1.87B active parameters, trained from scratch (in training: 173B of 300B planned
 tokens). Model card: [`docs/MODEL_CARD_Odyssey-15B.md`](../docs/MODEL_CARD_Odyssey-15B.md); data card:
 [`docs/DATA_CARD_Odyssey.md`](../docs/DATA_CARD_Odyssey.md).
 
